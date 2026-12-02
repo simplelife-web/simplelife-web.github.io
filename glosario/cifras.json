@@ -4,10 +4,10 @@
  "cifras": {
   "tc": {
    "nombre": "Tipo de cambio (venta, sistema bancario)",
-   "valor": 3.473,
+   "valor": 3.476,
    "unidad": "soles por dólar",
    "formato": "tc",
-   "fecha": "2026-11-30",
+   "fecha": "2026-12-01",
    "fuente": "BCRP, serie PD04640PD",
    "oficial": "Tipo de cambio - TC Sistema bancario SBS (S/ por US$) - Venta",
    "enlace": "https://estadisticas.bcrp.gob.pe/estadisticas/series/diarias/resultados/PD04640PD/html"
