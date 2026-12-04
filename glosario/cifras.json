@@ -1,5 +1,5 @@
 {
- "revisado": "2026-12-03",
+ "revisado": "2026-12-04",
  "nota": "Cifras oficiales vigentes. Las diarias se publican cada día hábil; las mensuales, una vez al mes.",
  "cifras": {
   "tc": {
@@ -64,20 +64,20 @@
   },
   "tamn": {
    "nombre": "TAMN: tasa promedio de los préstamos en soles",
-   "valor": 16.9868,
+   "valor": 17.168,
    "unidad": "efectiva anual",
    "formato": "pct2",
-   "fecha": "2026-10",
+   "fecha": "2026-11",
    "fuente": "BCRP, serie PN07807NM",
    "oficial": "Tasas de interés activas y pasivas promedio de las empresas bancarias en MN (términos efectivos anuales) - Activas - TAMN",
    "enlace": "https://estadisticas.bcrp.gob.pe/estadisticas/series/mensuales/resultados/PN07807NM/html"
   },
   "tipmn": {
    "nombre": "TIPMN: tasa promedio de los depósitos en soles",
-   "valor": 2.0048,
+   "valor": 1.997,
    "unidad": "efectiva anual",
    "formato": "pct2",
-   "fecha": "2026-10",
+   "fecha": "2026-11",
    "fuente": "BCRP, serie PN07816NM",
    "oficial": "Tasas de interés activas y pasivas promedio de las empresas bancarias en MN (términos efectivos anuales) - Pasivas - TIPMN",
    "enlace": "https://estadisticas.bcrp.gob.pe/estadisticas/series/mensuales/resultados/PN07816NM/html"
