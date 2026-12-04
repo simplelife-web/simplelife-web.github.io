@@ -7,7 +7,7 @@
    "valor": 3.477,
    "unidad": "soles por dólar",
    "formato": "tc",
-   "fecha": "2026-12-02",
+   "fecha": "2026-12-03",
    "fuente": "BCRP, serie PD04640PD",
    "oficial": "Tipo de cambio - TC Sistema bancario SBS (S/ por US$) - Venta",
    "enlace": "https://estadisticas.bcrp.gob.pe/estadisticas/series/diarias/resultados/PD04640PD/html"
@@ -17,7 +17,7 @@
    "valor": 4.5,
    "unidad": "anual",
    "formato": "pct2",
-   "fecha": "2026-12-03",
+   "fecha": "2026-12-04",
    "fuente": "BCRP, serie PD12301MD",
    "oficial": "Tasas de interés - Tasa de Referencia de la Política Monetaria",
    "enlace": "https://estadisticas.bcrp.gob.pe/estadisticas/series/diarias/resultados/PD12301MD/html"
@@ -27,37 +27,37 @@
    "valor": 4.5,
    "unidad": "anual",
    "formato": "pct2",
-   "fecha": "2026-12-02",
+   "fecha": "2026-12-03",
    "fuente": "BCRP, serie PD04692MD",
    "oficial": "Tasas de interés - Interbancaria, S/",
    "enlace": "https://estadisticas.bcrp.gob.pe/estadisticas/series/diarias/resultados/PD04692MD/html"
   },
   "rin": {
    "nombre": "Reservas internacionales netas",
-   "valor": 100541.676646,
+   "valor": 99478.421839,
    "unidad": "millones de dólares",
    "formato": "millones",
-   "fecha": "2026-12-02",
+   "fecha": "2026-12-03",
    "fuente": "BCRP, serie PD04650MD",
    "oficial": "Reservas internacionales (millones US$) - Reservas internacionales netas",
    "enlace": "https://estadisticas.bcrp.gob.pe/estadisticas/series/diarias/resultados/PD04650MD/html"
   },
   "inflacion12": {
    "nombre": "Inflación de los últimos 12 meses (Lima)",
-   "valor": 5.251005,
+   "valor": 6.271433,
    "unidad": "",
    "formato": "pct2",
-   "fecha": "2026-10",
+   "fecha": "2026-11",
    "fuente": "BCRP, serie PN01273PM",
    "oficial": "Índice de precios Lima Metropolitana (var% 12 meses) - IPC",
    "enlace": "https://estadisticas.bcrp.gob.pe/estadisticas/series/mensuales/resultados/PN01273PM/html"
   },
   "inflacion_mes": {
    "nombre": "Inflación del mes (Lima)",
-   "valor": 0.571497,
+   "valor": 1.081374,
    "unidad": "",
    "formato": "pct2",
-   "fecha": "2026-10",
+   "fecha": "2026-11",
    "fuente": "BCRP, serie PN01271PM",
    "oficial": "Índice de precios Lima Metropolitana (var% mensual) - IPC",
    "enlace": "https://estadisticas.bcrp.gob.pe/estadisticas/series/mensuales/resultados/PN01271PM/html"
@@ -134,10 +134,10 @@
   },
   "subyacente": {
    "nombre": "Inflación sin alimentos ni energía, últimos 12 meses (Lima)",
-   "valor": 4.635952,
+   "valor": 4.872823,
    "unidad": "",
    "formato": "pct2",
-   "fecha": "2026-10",
+   "fecha": "2026-11",
    "fuente": "BCRP, serie PN38707PM (cálculo de Simplelife)",
    "oficial": "Índice de precios Lima Metropolitana (índice Dic.2021 = 100) - IPC Sin Alimentos y Energía",
    "enlace": "https://estadisticas.bcrp.gob.pe/estadisticas/series/mensuales/resultados/PN38707PM/html"
