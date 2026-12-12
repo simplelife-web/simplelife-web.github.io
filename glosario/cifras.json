@@ -1,13 +1,13 @@
 {
- "revisado": "2026-12-11",
+ "revisado": "2026-12-12",
  "nota": "Cifras oficiales vigentes. Las diarias se publican cada día hábil; las mensuales, una vez al mes.",
  "cifras": {
   "tc": {
    "nombre": "Tipo de cambio (venta, sistema bancario)",
-   "valor": 3.472,
+   "valor": 3.477,
    "unidad": "soles por dólar",
    "formato": "tc",
-   "fecha": "2026-12-07",
+   "fecha": "2026-12-10",
    "fuente": "BCRP, serie PD04640PD",
    "oficial": "Tipo de cambio - TC Sistema bancario SBS (S/ por US$) - Venta",
    "enlace": "https://estadisticas.bcrp.gob.pe/estadisticas/series/diarias/resultados/PD04640PD/html"
@@ -17,27 +17,27 @@
    "valor": 4.5,
    "unidad": "anual",
    "formato": "pct2",
-   "fecha": "2026-12-10",
+   "fecha": "2026-12-11",
    "fuente": "BCRP, serie PD12301MD",
    "oficial": "Tasas de interés - Tasa de Referencia de la Política Monetaria",
    "enlace": "https://estadisticas.bcrp.gob.pe/estadisticas/series/diarias/resultados/PD12301MD/html"
   },
   "interbancaria": {
    "nombre": "Tasa interbancaria en soles",
-   "valor": 4.51,
+   "valor": 4.5,
    "unidad": "anual",
    "formato": "pct2",
-   "fecha": "2026-12-07",
+   "fecha": "2026-12-10",
    "fuente": "BCRP, serie PD04692MD",
    "oficial": "Tasas de interés - Interbancaria, S/",
    "enlace": "https://estadisticas.bcrp.gob.pe/estadisticas/series/diarias/resultados/PD04692MD/html"
   },
   "rin": {
    "nombre": "Reservas internacionales netas",
-   "valor": 99530.693927,
+   "valor": 99763.051972,
    "unidad": "millones de dólares",
    "formato": "millones",
-   "fecha": "2026-12-07",
+   "fecha": "2026-12-10",
    "fuente": "BCRP, serie PD04650MD",
    "oficial": "Reservas internacionales (millones US$) - Reservas internacionales netas",
    "enlace": "https://estadisticas.bcrp.gob.pe/estadisticas/series/diarias/resultados/PD04650MD/html"
