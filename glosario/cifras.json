@@ -4,10 +4,10 @@
  "cifras": {
   "tc": {
    "nombre": "Tipo de cambio (venta, sistema bancario)",
-   "valor": 3.474,
+   "valor": 3.478,
    "unidad": "soles por dólar",
    "formato": "tc",
-   "fecha": "2026-12-14",
+   "fecha": "2026-12-15",
    "fuente": "BCRP, serie PD04640PD",
    "oficial": "Tipo de cambio - TC Sistema bancario SBS (S/ por US$) - Venta",
    "enlace": "https://estadisticas.bcrp.gob.pe/estadisticas/series/diarias/resultados/PD04640PD/html"
@@ -107,7 +107,7 @@
    "valor": 530.521641,
    "unidad": "dólares por libra",
    "formato": "cobre",
-   "fecha": "2026-12-14",
+   "fecha": "2026-12-15",
    "fuente": "BCRP, serie PD04701XD",
    "oficial": "Cotizaciones internacionales - Cobre (Londres, cUS$ por libras)",
    "enlace": "https://estadisticas.bcrp.gob.pe/estadisticas/series/diarias/resultados/PD04701XD/html"
@@ -117,7 +117,7 @@
    "valor": 3665.16,
    "unidad": "dólares por onza troy",
    "formato": "oro",
-   "fecha": "2026-12-14",
+   "fecha": "2026-12-15",
    "fuente": "BCRP, serie PD04704XD",
    "oficial": "Cotizaciones internacionales - Oro (Londres, US$ por onzas troy)",
    "enlace": "https://estadisticas.bcrp.gob.pe/estadisticas/series/diarias/resultados/PD04704XD/html"
