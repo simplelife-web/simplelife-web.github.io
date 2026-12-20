@@ -689,6 +689,307 @@ def tasas(D):
     }
 
 
+
+# ---------- 11. Sueldo mínimo real ----------
+# Historia de la remuneración mínima vital (RMV) desde 2012. El último tramo se lee de
+# glosario/cifras.json (robot de El Peruano), así un aumento nuevo entra solo.
+RMV_HISTORIA = [
+    ("2012-06", 750, "Decreto Supremo N.° 007-2012-TR"),
+    ("2016-05", 850, "Decreto Supremo N.° 005-2016-TR"),
+    ("2018-04", 930, "Decreto Supremo N.° 004-2018-TR"),
+    ("2022-05", 1025, "Decreto Supremo N.° 003-2022-TR"),
+    ("2025-01", 1130, "aumento oficializado en diciembre de 2024"),
+]
+FUENTES_RMV = [
+    ("Gestión: evolución del sueldo mínimo en el Perú (montos y decretos de 2010 a 2018)",
+     "https://gestion.pe/economia/sueldo-minimo-cual-es-el-salario-minimo-en-peru-evolucion-en-los-ultimos-20-anos-remuneracion-minima-vital-rmmn-noticia/"),
+    ("Gob.pe (MTPE): el Gobierno aumentó el sueldo mínimo a S/ 1025",
+     "https://www.gob.pe/institucion/mtpe/noticias/597306-gobierno-aumento-el-sueldo-minimo-a-s-1-025"),
+    ("El Peruano: la remuneración mínima vital sube a S/ 1130 a partir del 1 de enero de 2025",
+     "https://elperuano.pe/noticia/260831-remuneracion-minima-vital-sube-a-1130-soles-a-partir-del-1-enero-de-2025"),
+]
+
+
+def _rmv_tramos(D):
+    tramos = list(RMV_HISTORIA)
+    c = D.get("cifras", {}).get("rmv")
+    if c and c.get("fecha"):
+        ym = c["fecha"][:7]
+        if ym > tramos[-1][0] and c["valor"] != tramos[-1][1]:
+            tramos.append((ym, c["valor"], c.get("fuente", "")))
+    return tramos
+
+
+def rmv_real(D):
+    ipc = D["series"]["ipc"]
+    ym, base = puntos(ipc)[-1]
+    tramos = _rmv_tramos(D)
+    x0 = tramos[0][0]
+    _, idx = recorte(ipc, x0)
+    nominal, real = [], []
+    for i, p in enumerate(idx):
+        m = ym_mas(x0, i)
+        if m > ym:
+            break
+        monto = [t[1] for t in tramos if t[0] <= m][-1]
+        nominal.append(monto)
+        real.append(monto * base / p if p else None)
+    vigente = tramos[-1]
+    if vigente[0] > ym:  # el aumento rige después del último IPC: aún no entra al gráfico
+        vigente_txt = ("El último aumento, a S/ %s, rige desde %s; el gráfico llega hasta el último mes con precios publicados (%s)."
+                       % (num(vigente[1], 0), mes_txt(vigente[0], True), mes_txt(ym, True)))
+    else:
+        vigente_txt = ""
+    # Poder de compra de cada tramo: al empezar y justo antes del siguiente aumento (en soles de hoy)
+    filas = []
+    for k, (ini, monto, _) in enumerate(tramos):
+        fin = ym_mas(tramos[k + 1][0], -1) if k + 1 < len(tramos) else ym
+        if ini > ym:
+            continue
+        p_ini = valor_en(ipc, ini)
+        p_fin = valor_en(ipc, min(fin, ym))
+        filas.append((ini, monto, monto * base / p_ini, monto * base / p_fin, min(fin, ym)))
+    tabla = ('<div class="g-tabla"><table><thead><tr><th scope="col">Desde</th><th scope="col">Sueldo mínimo</th>'
+             '<th scope="col">Al empezar, en soles de %s</th><th scope="col">Al final del tramo (o hoy), en soles de %s</th></tr></thead><tbody>%s</tbody></table></div>'
+             % (mes_txt(ym), mes_txt(ym), "".join(
+                 "<tr><th scope=\"row\">%s</th><td>S/ %s</td><td>S/ %s</td><td>S/ %s</td></tr>"
+                 % (mes_txt(a), num(m, 0), num(r0, 0), num(r1, 0)) for a, m, r0, r1, _ in filas)))
+    perdidas = [(a, (1 - r1 / r0) * 100) for a, m, r0, r1, _ in filas[:-1]]
+    peor = max(perdidas, key=lambda x: x[1]) if perdidas else None
+    inicio_real = filas[0][2]
+    hoy_real = real[-1]
+    cambio = (hoy_real / inicio_real - 1) * 100
+    graf = linea("Sueldo mínimo en soles de cada mes y en soles de %s" % mes_txt(ym, True),
+                 [{"nombre": "En soles de cada mes (nominal)", "clase": "s2", "v": nominal},
+                  {"nombre": "En soles de %s (real)" % mes_txt(ym), "clase": "s1", "v": real}], x0, unidad="", dec=0,
+                 nota="Cálculo propio: el sueldo mínimo de cada mes se lleva a precios de %s con el índice de precios al consumidor de Lima "
+                      "(BCRP, serie PN38705PM). Montos y fechas de los decretos supremos que fijaron la remuneración mínima vital." % mes_txt(ym, True))
+    secciones = [
+        card("Qué es el sueldo mínimo",
+             "La <a href=\"../glosario/remuneracion-minima-vital.html\">remuneración mínima vital</a> (RMV) es lo menos que se le puede pagar "
+             "a un trabajador formal del sector privado por una jornada completa. La fija el Gobierno por decreto supremo, normalmente después de "
+             "escuchar a empresas y sindicatos en el Consejo Nacional de Trabajo. No se reajusta sola: sube solo cuando sale un decreto nuevo.",
+             "Además de ser un piso para el sueldo, la RMV sirve de base para otros pagos, como la asignación familiar (10 % de la RMV). "
+             "Por eso cada aumento se siente en muchas planillas a la vez."),
+        card("Lo que dice el sueldo y lo que realmente compra",
+             "Entre un aumento y otro el monto se queda quieto, pero los precios siguen subiendo. La "
+             "<a href=\"../glosario/inflacion.html\">inflación</a> se va comiendo el sueldo mes a mes hasta que llega el siguiente decreto. "
+             "Para ver ese efecto, en el gráfico llevamos cada sueldo mínimo a soles de %s: así se compara lo que cada monto permitía comprar."
+             % mes_txt(ym, True),
+             graf,
+             "Los S/ %s de %s equivalían a unos <strong>S/ %s de hoy</strong>. En %s, el sueldo mínimo vale S/ %s de hoy, %s. %s"
+             % (num(filas[0][1], 0), mes_txt(filas[0][0], True), num(inicio_real, 0), mes_txt(ym, True), num(hoy_real, 0),
+                ("es decir, %s más poder de compra que en %s" % (pct(cambio, 1), mes_txt(filas[0][0], True))) if cambio > 0.5 else
+                ("es decir, %s menos poder de compra que en %s" % (pct(-cambio, 1), mes_txt(filas[0][0], True))) if cambio < -0.5 else
+                "casi lo mismo que entonces", vigente_txt)),
+        card("Cada aumento, tramo por tramo",
+             "La tabla muestra cuánto compraba cada sueldo mínimo apenas entró en vigencia y cuánto compraba el último mes antes del siguiente "
+             "aumento, todo en soles de %s." % mes_txt(ym, True),
+             tabla,
+             ("El tramo que más poder de compra perdió antes de su reajuste fue el que empezó en %s: se desgastó %s mientras esperaba el siguiente decreto."
+              % (mes_txt(peor[0], True), pct(peor[1], 1))) if peor else ""),
+        card("Por qué no se sube todos los años",
+             "Un sueldo mínimo más alto mejora el ingreso de quienes ya tienen un empleo formal, pero si sube mucho más rápido que la productividad "
+             "puede empujar a algunos negocios pequeños a contratar menos o a hacerlo de manera informal. En el Perú, donde la mayoría de "
+             "trabajadores es <a href=\"../glosario/informalidad.html\">informal</a>, la RMV no alcanza a todos: muchos ganan menos que ese monto.",
+             "Por eso el debate suele girar en torno a dos cifras: cuánto subieron los precios desde el último aumento y cuánto creció la "
+             "productividad. La primera, la puedes calcular tú mismo con la <a href=\"../inflacion/\">calculadora de inflación</a>."),
+    ]
+    return {
+        "corto": "El sueldo mínimo no cambia hasta que sale un decreto, pero los precios suben todos los meses. Llevado a precios de %s, "
+                 "el sueldo mínimo de %s equivalía a S/ %s y el de hoy vale S/ %s." % (mes_txt(ym, True), mes_txt(filas[0][0], True),
+                                                                                   num(inicio_real, 0), num(hoy_real, 0)),
+        "secciones": secciones,
+        "recuerda": [
+            "Un monto en soles de otro año no se compara directo con uno de hoy: primero hay que ajustarlo por inflación.",
+            "Entre un aumento y otro, el sueldo mínimo pierde poder de compra poco a poco.",
+            "La RMV es un piso para el empleo formal; muchos trabajadores informales ganan menos.",
+        ],
+        "fuentes": [D["fuentes"]["ipc"]] + FUENTES_RMV + ([(D["cifras"]["rmv"]["fuente"], D["cifras"]["rmv"]["enlace"])] if D.get("cifras", {}).get("rmv") else []),
+    }
+
+
+# ---------- 12. ¿Tu ahorro le gana a la inflación? ----------
+def real_de(i, pi):
+    return ((1 + i / 100) / (1 + pi / 100) - 1) * 100
+
+
+def ahorro_real(D):
+    p = D["series"]["tipmn"]
+    inf = D["series"]["inflacion12"]
+    x0 = "2003-01"
+    _, pv = recorte(p, x0)
+    _, iv = recorte(inf, x0)
+    n = min(len(pv), len(iv))
+    rv = [real_de(a, b) if a is not None and b is not None else None for a, b in zip(pv[:n], iv[:n])]
+    ultimo_i = max(i for i in range(n) if rv[i] is not None)
+    ym = ym_mas(x0, ultimo_i)
+    vp, vi, vr = pv[ultimo_i], iv[ultimo_i], rv[ultimo_i]
+    positivos = sum(1 for x in rv if x is not None and x > 0)
+    total = sum(1 for x in rv if x is not None)
+    peor = min(((ym_mas(x0, i), x) for i, x in enumerate(rv) if x is not None), key=lambda t: t[1])
+    tref = D.get("cifras", {}).get("tasa_ref")
+    graf = linea("Lo que pagan los depósitos en soles frente a la inflación (%)",
+                 [{"nombre": "Tasa pasiva promedio (TIPMN)", "clase": "s1", "v": pv[:n]},
+                  {"nombre": "Inflación a 12 meses", "clase": "s2", "v": iv[:n]},
+                  {"nombre": "Tasa real del ahorro", "clase": "s3", "v": rv}], x0, unidad="%", dec=2, cero=True,
+                 nota="TIPMN: BCRP, serie PN07816NM. Inflación: cálculo propio con el IPC de Lima (BCRP, serie PN38705PM). "
+                      "Tasa real: (1 + tasa) / (1 + inflación) − 1.")
+    s1000 = 1000 * (1 + vp / 100)
+    s1000r = 1000 * (1 + vr / 100)
+    secciones = [
+        card("La pregunta de fondo",
+             "Guardar dinero en el banco da tranquilidad, pero la pregunta que importa es otra: ¿lo que te pagan de interés alcanza para "
+             "compensar la subida de los precios? Si no alcanza, tu saldo crece en soles pero compra menos cosas. A la diferencia entre "
+             "lo que te pagan y la inflación se le llama <a href=\"../glosario/tasa-de-interes-real.html\">tasa de interés real</a>.",
+             "Para verlo con datos oficiales usamos la <strong>TIPMN</strong>, el promedio de lo que pagan los bancos por los depósitos en soles "
+             "(BCRP), y la comparamos con la inflación de los últimos 12 meses en Lima."),
+        card("Cómo va hoy",
+             "En %s, los depósitos en soles pagaron en promedio <strong>%s</strong> al año y la inflación de 12 meses fue <strong>%s</strong>. "
+             "La tasa real promedio fue, entonces, <strong>%s</strong>." % (mes_txt(ym, True), pct(vp, 2), pct(vi, 2), pct(vr, 2)),
+             graf,
+             "En pocas palabras: si dejabas S/ 1000 un año a la tasa promedio, terminabas con S/ %s, pero esos soles compraban lo mismo "
+             "que S/ %s del año anterior. %s"
+             % (num(s1000, 2), num(s1000r, 2),
+                "Tu ahorro le ganó a la inflación." if vr > 0 else "Tu ahorro perdió frente a la inflación."),
+             "Desde enero de 2003, la tasa real promedio de los depósitos fue positiva en %d de %d meses. El peor momento fue %s, con %s."
+             % (positivos, total, mes_txt(peor[0], True), pct(peor[1], 2))),
+        card("Por qué el promedio engaña un poco",
+             "La TIPMN mezcla cuentas de ahorro que casi no pagan con depósitos a plazo que pagan bastante más. Por eso el promedio sale bajo. "
+             "Un <a href=\"../glosario/deposito-a-plazo.html\">depósito a plazo</a> o una cuenta de alto rendimiento en una entidad supervisada "
+             "por la SBS puede pagar varias veces el promedio, a cambio de no tocar el dinero un tiempo.",
+             ("Como referencia, la tasa del Banco Central está en %s (%s). Los depósitos a plazo suelen moverse cerca de esa tasa."
+              % (pct(tref["valor"], 2), fecha_txt(tref["fecha"]))) if tref else ""),
+        card("Qué puedes hacer",
+             "<ul><li>Compara la <a href=\"../glosario/trea.html\">TREA</a> de varias entidades: es la tasa que de verdad ganas, ya con comisiones.</li>"
+             "<li>Revisa que la entidad esté cubierta por el <a href=\"../glosario/fondo-de-seguro-de-depositos.html\">Fondo de Seguro de Depósitos</a>.</li>"
+             "<li>Ten a la mano un <a href=\"../glosario/fondo-de-emergencia.html\">fondo de emergencia</a> líquido y el resto, si puedes, a plazo.</li>"
+             "<li>Haz la cuenta con el <a href=\"../prestamos/\">simulador de ahorro</a>, que calcula cuánto juntas con una meta mensual.</li></ul>"),
+    ]
+    return {
+        "corto": "Ahorrar solo conviene de verdad si lo que te pagan supera la inflación. En %s, los depósitos en soles pagaron en promedio %s "
+                 "y la inflación fue %s: la tasa real fue %s." % (mes_txt(ym, True), pct(vp, 2), pct(vi, 2), pct(vr, 2)),
+        "secciones": secciones,
+        "recuerda": [
+            "Tasa real = lo que te pagan descontando la subida de los precios.",
+            "El promedio de los bancos (TIPMN) es bajo porque incluye cuentas que casi no pagan; un depósito a plazo suele pagar más.",
+            "Compara la TREA y verifica que la entidad esté supervisada por la SBS.",
+        ],
+        "fuentes": [D["fuentes"]["tipmn"], D["fuentes"]["ipc"], GLOSARIO_PDF],
+    }
+
+
+# ---------- 13. El año en cifras ----------
+def _en_dic(s, anio):
+    return valor_en(s, "%d-12" % anio)
+
+
+def anio_en_cifras(D):
+    S = D["series"]
+    ym, v_inf = puntos(S["inflacion12"])[-1]
+    anio = int(ym[:4])
+    filas = []
+    # Inflación
+    inf_ant = _en_dic(S["inflacion12"], anio - 1)
+    # Dólar
+    ym_tc, tc = puntos(S["tc"])[-1]
+    tc_ant = _en_dic(S["tc"], anio - 1)
+    # Tasa de referencia
+    ym_tr, tr = puntos(S["tasa_ref"])[-1]
+    tr_ant = _en_dic(S["tasa_ref"], anio - 1)
+    # PBI: promedio de las variaciones interanuales del año
+    pb = [x for m, x in puntos(S["pbi"], "%d-01" % anio) if m.startswith(str(anio))]
+    ym_pb = puntos(S["pbi"])[-1][0]
+    pb_ant = [x for m, x in puntos(S["pbi"], "%d-01" % (anio - 1)) if m.startswith(str(anio - 1))]
+    # Desempleo
+    ym_de, de = puntos(S["desempleo"])[-1]
+    de_ant = valor_en(S["desempleo"], ym_mas(ym_de, -12))
+    # Cobre
+    ym_cu, cu = puntos(S["cobre"])[-1]
+    cu_ant = _en_dic(S["cobre"], anio - 1)
+    # Riesgo país
+    ym_rp, rp = puntos(S["embig"])[-1]
+    rp_ant = _en_dic(S["embig"], anio - 1)
+
+    def flecha(a, b):
+        if b is None or abs(a - b) < 1e-9:
+            return "="
+        return "▲" if a > b else "▼"
+
+    def fila(nombre, enlace, mes, hoy, antes, fmt, nota):
+        filas.append("<tr><th scope=\"row\"><a href=\"%s\">%s</a></th><td>%s<br><small>%s</small></td><td>%s</td><td aria-label=\"%s\">%s</td></tr>"
+                     % (enlace, nombre, fmt(hoy), mes_txt(mes), fmt(antes) if antes is not None else "—",
+                        "sube" if flecha(hoy, antes) == "▲" else "baja" if flecha(hoy, antes) == "▼" else "igual", flecha(hoy, antes)))
+
+    fila("Inflación a 12 meses (Lima)", "inflacion-en-el-peru.html", ym, v_inf, inf_ant, lambda x: pct(x, 2), "")
+    fila("Dólar (promedio del mes)", "precio-del-dolar-en-el-peru.html", ym_tc, tc, tc_ant, lambda x: "S/ " + num(x, 3), "")
+    fila("Tasa de referencia del BCRP", "tasa-de-referencia-del-bcrp.html", ym_tr, tr, tr_ant, lambda x: pct(x, 2), "")
+    fila("Desempleo en Lima", "desempleo-en-lima.html", ym_de, de, de_ant, lambda x: pct(x, 1), "")
+    fila("Cobre (centavos de US$ por libra)", "precio-del-cobre-y-el-peru.html", ym_cu, cu, cu_ant, lambda x: num(x, 0), "")
+    fila("Riesgo país (puntos básicos)", "riesgo-pais-del-peru.html", ym_rp, rp, rp_ant, lambda x: num(x, 0), "")
+    tabla = ('<div class="g-tabla"><table><thead><tr><th scope="col">Indicador</th><th scope="col">Último dato</th>'
+             '<th scope="col">Diciembre de %d</th><th scope="col">Cambio</th></tr></thead><tbody>%s</tbody></table></div>'
+             '<p class="g-nota">El desempleo se compara con el mismo mes del año anterior, porque cambia según la temporada. Datos del BCRP.</p>'
+             % (anio - 1, "".join(filas)))
+    pb_txt = ""
+    if pb:
+        prom = sum(pb) / len(pb)
+        pb_txt = ("De enero a %s, la producción creció en promedio <strong>%s</strong> frente a los mismos meses del año anterior%s."
+                  % (mes_txt(ym_pb, True), pct(prom, 1),
+                     (" (en %d el promedio fue %s)" % (anio - 1, pct(sum(pb_ant) / len(pb_ant), 1))) if len(pb_ant) == 12 else ""))
+    x0 = "%d-01" % (anio - 1)
+    _, inf_v = recorte(S["inflacion12"], x0)
+    _, tr_v = recorte(S["tasa_ref"], x0)
+    graf = linea("Inflación y tasa de referencia en %d y %d (%%)" % (anio - 1, anio),
+                 [{"nombre": "Inflación a 12 meses", "clase": "s2", "v": inf_v[:24]},
+                  {"nombre": "Tasa de referencia", "clase": "s1", "v": tr_v[:24]}], x0, unidad="%", dec=2, cero=True,
+                 banda=(1, 3, x0, "Rango meta: 1 % a 3 %"),
+                 nota="BCRP: IPC de Lima (serie PN38705PM, cálculo propio) y tasa de referencia (serie PD12301MD, último dato de cada mes).")
+    if v_inf > 3:
+        lectura_inf = ("Con el último dato del año, la inflación está <strong>por encima</strong> del rango meta del BCRP (1 % a 3 %), así que la pregunta para "
+                       "el próximo año es si el Banco Central tendrá que subir su tasa para frenarla.")
+    elif v_inf < 1:
+        lectura_inf = "Con el último dato del año, la inflación está <strong>por debajo</strong> del rango meta del BCRP, lo que abre espacio para tasas más bajas."
+    else:
+        lectura_inf = "Con el último dato del año, la inflación está <strong>dentro</strong> del rango meta del BCRP."
+    secciones = [
+        card("El año en una tabla",
+             "Diciembre es buen momento para mirar el año completo. Juntamos en un solo lugar los indicadores que seguimos en estas guías, "
+             "con su último dato publicado y con el de diciembre del año pasado para comparar. Cada nombre te lleva a la guía que lo explica.",
+             tabla),
+        card("Precios y tasas",
+             "En %s, la inflación de 12 meses fue %s, frente a %s en diciembre de %d. %s"
+             % (mes_txt(ym, True), pct(v_inf, 2), pct(inf_ant, 2) if inf_ant is not None else "—", anio - 1, lectura_inf),
+             graf,
+             "La tasa de referencia, la herramienta principal del BCRP, pasó de %s a %s. Recuerda que sus cambios tardan varios meses en sentirse "
+             "en los precios." % (pct(tr_ant, 2) if tr_ant is not None else "—", pct(tr, 2))),
+        card("Producción y empleo",
+             pb_txt,
+             "En Lima, la tasa de desempleo (promedio móvil de tres meses) fue %s en %s, frente a %s un año antes. Un desempleo más bajo es buena "
+             "noticia, pero no dice nada sobre la calidad del empleo: la <a href=\"../glosario/informalidad.html\">informalidad</a> sigue siendo alta."
+             % (pct(de, 1), mes_txt(ym_de, True), pct(de_ant, 1) if de_ant is not None else "—")),
+        card("El mundo y el Perú",
+             "El cobre, el principal producto de exportación del país, cotizó %s centavos de dólar por libra en %s (%s en diciembre de %d). "
+             "Un cobre caro trae más dólares y más impuestos; uno barato, lo contrario. El "
+             "<a href=\"../glosario/riesgo-pais.html\">riesgo país</a> del Perú, que mide cuánto más le cobran al país por prestarle frente a "
+             "los Estados Unidos, estuvo en %s puntos básicos en %s."
+             % (num(cu, 0), mes_txt(ym_cu, True), num(cu_ant, 0) if cu_ant is not None else "—", anio - 1, num(rp, 0), mes_txt(ym_rp, True))),
+        card("Cómo usar este resumen",
+             "Estos números cambian cada mes y esta página se actualiza sola con los datos del BCRP. Si quieres entender alguno a fondo, abre su "
+             "guía; si una palabra no te queda clara, búscala en el <a href=\"../glosario/\">glosario económico</a>."),
+    ]
+    return {
+        "corto": "Un repaso del año con los datos oficiales del BCRP: inflación, dólar, tasa de referencia, producción, empleo, cobre y "
+                 "riesgo país, comparados con diciembre de %d. La inflación de 12 meses llegó a %s en %s." % (anio - 1, pct(v_inf, 2), mes_txt(ym, True)),
+        "secciones": secciones,
+        "recuerda": [
+            "Comparar con diciembre del año anterior muestra cómo cambió cada indicador en el año.",
+            "Los datos mensuales tienen un rezago: el PBI y el desempleo se publican semanas después de que termina el mes.",
+            "Esta página se rehace sola cada vez que el BCRP publica datos nuevos.",
+        ],
+        "fuentes": [D["fuentes"][k] for k in ("ipc", "tc", "tasa_ref", "pbi", "desempleo", "cobre", "embig") if k in D["fuentes"]],
+    }
+
 GUIAS = [
     {"slug": "inflacion-en-el-peru", "publicar": "2026-11-23", "emoji": "🎈", "tema": "Precios", "minutos": 5,
      "titulo": "La inflación en el Perú: qué es, cómo va y por qué la meta es 2 %",
@@ -756,4 +1057,24 @@ GUIAS = [
      "herramienta": ("../prestamos/", "Simula tu préstamo o tu ahorro →"),
      "glosario": [("tasa-de-interes-activa-y-pasiva", "Tasa activa y pasiva"), ("tea", "TEA"), ("tcea", "TCEA"), ("trea", "TREA"),
                   ("encaje-bancario", "Encaje bancario")]},
+    {"slug": "sueldo-minimo-y-poder-de-compra", "publicar": "2026-12-20", "emoji": "🧾", "tema": "Empleo", "minutos": 5,
+     "titulo": "El sueldo mínimo y lo que realmente compra: de 2012 a hoy",
+     "descripcion": "Cuánto compraba el sueldo mínimo de cada año en soles de hoy, cuánto pierde entre un aumento y otro y por qué no se sube todos los años. Con gráfico y tabla propios.",
+     "necesita": ["ipc"], "cuerpo": rmv_real,
+     "herramienta": ("../sueldo/", "Calcula tu sueldo neto →"),
+     "glosario": [("remuneracion-minima-vital", "Remuneración mínima vital"), ("poder-adquisitivo", "Poder adquisitivo"),
+                  ("valor-nominal-y-real", "Valor nominal y real"), ("inflacion", "Inflación"), ("informalidad", "Informalidad")]},
+    {"slug": "tu-ahorro-le-gana-a-la-inflacion", "publicar": "2026-12-22", "emoji": "🐷", "tema": "Finanzas", "minutos": 4,
+     "titulo": "¿Tu ahorro le gana a la inflación? La tasa real de los depósitos en soles",
+     "descripcion": "Cuánto pagan en promedio los depósitos en soles, cuánto suben los precios y si el ahorro gana o pierde poder de compra. Con un gráfico propio desde 2003.",
+     "necesita": ["tipmn", "inflacion12"], "cuerpo": ahorro_real,
+     "herramienta": ("../prestamos/", "Simula tu ahorro con meta →"),
+     "glosario": [("tasa-de-interes-real", "Tasa de interés real"), ("deposito-a-plazo", "Depósito a plazo"), ("trea", "TREA"),
+                  ("interes-compuesto", "Interés compuesto"), ("fondo-de-seguro-de-depositos", "Fondo de Seguro de Depósitos")]},
+    {"slug": "la-economia-peruana-en-2026", "publicar": "2026-12-29", "emoji": "🗓️", "tema": "Resumen", "minutos": 5,
+     "titulo": "La economía peruana en 2026: el año en siete indicadores",
+     "descripcion": "Resumen del año con datos del BCRP: inflación, dólar, tasa de referencia, crecimiento, desempleo, cobre y riesgo país, comparados con 2025.",
+     "necesita": ["inflacion12", "tc", "tasa_ref", "pbi", "desempleo", "cobre", "embig"], "cuerpo": anio_en_cifras,
+     "glosario": [("inflacion", "Inflación"), ("tipo-de-cambio", "Tipo de cambio"), ("pbi", "PBI"), ("tasa-de-desempleo", "Tasa de desempleo"),
+                  ("riesgo-pais", "Riesgo país")]},
 ]

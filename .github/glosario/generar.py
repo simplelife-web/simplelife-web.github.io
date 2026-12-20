@@ -215,7 +215,7 @@ CABEZA = """<!doctype html>
 <title>{title}</title>
 <link rel="icon" href="../logo.svg" type="image/svg+xml">
 <meta name="description" content="{desc}">
-<link rel="canonical" href="{url}">
+<link rel="canonical" href="{url}">{robots}
 <meta property="og:image" content="https://simplelife-web.github.io/og-imagen.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -270,6 +270,28 @@ def ld_json(graph):
 
 
 # ---------- Página de cada término ----------
+def _palabras(x):
+    if isinstance(x, str):
+        return len(re.sub(r"<[^>]+>|\\\(.*?\\\)", " ", x).split())
+    if isinstance(x, (list, tuple)):
+        return sum(_palabras(y) for y in x)
+    return 0
+
+
+MIN_PALABRAS = 120
+
+
+def es_breve(t):
+    """Fichas cortas sin fórmula: siguen en el sitio y en el buscador del glosario, pero no se
+    ofrecen a Google (noindex, fuera del sitemap) para no llenar el índice de páginas delgadas.
+    Si una ficha se amplía y pasa de MIN_PALABRAS, vuelve sola al sitemap."""
+    if t.get("formula"):
+        return False
+    n = sum(_palabras(t.get(k, [])) for k in ("corto", "simple", "ejemplo", "ojo"))
+    n += sum(_palabras(x) for _, x in VARIANTES.get(t["slug"], []))
+    return n < MIN_PALABRAS
+
+
 def pagina_termino(t, i):
     url = BASE + t["slug"] + ".html"
     f = t.get("formula")
@@ -285,7 +307,8 @@ def pagina_termino(t, i):
         {"@type": "Article", "headline": t["t"] + ": qué es, explicado en simple", "description": desc, "inLanguage": "es-PE",
          "dateModified": REVISADO_ISO, "mainEntityOfPage": url, "image": SITIO + "/og-imagen.png", "author": ORG, "publisher": ORG},
     ])
-    o = [CABEZA.format(title=esc(title), desc=esc(desc), url=url, ld=ld, ogtype="article",
+    robots = '\n<meta name="robots" content="noindex, follow">' if es_breve(t) else ""
+    o = [CABEZA.format(title=esc(title), desc=esc(desc), url=url, ld=ld, ogtype="article", robots=robots,
                        extra='<link rel="stylesheet" href="katex/katex.min.css">\n')]
     o.append('<p class="miga"><a href="./">← Todo el glosario</a></p>\n<article>\n')
     o.append('<p class="ent">%s</p>\n' % esc(NOMBRE_CAT[t["cat"]]))
@@ -394,7 +417,7 @@ def pagina_indice():
          "description": desc, "publisher": ORG,
          "hasDefinedTerm": [{"@type": "DefinedTerm", "name": t["t"], "url": BASE + t["slug"] + ".html"} for t in TERMINOS]},
     ])
-    o = [CABEZA.format(title=esc(title), desc=esc(desc), url=url, ld=ld, ogtype="website", extra="")]
+    o = [CABEZA.format(title=esc(title), desc=esc(desc), url=url, ld=ld, ogtype="website", robots="", extra="")]
     o.append("<h1>Glosario económico explicado en simple</h1>\n")
     o.append('<p class="lead">%d conceptos de economía y finanzas con palabras de todos los días, ejemplos del Perú y la fórmula bien explicada. '
              "Además, %d términos más del glosario del BCRP están explicados dentro de su tema y el buscador también los encuentra. "
@@ -477,11 +500,12 @@ def main():
         lineas = [l for l in fh.read().splitlines() if "/glosario/" not in l]
     fin = lineas.index("</urlset>")
     nuevas = ["  <url><loc>%s</loc><lastmod>%s</lastmod></url>" % (BASE, REVISADO_ISO)]
-    nuevas += ["  <url><loc>%s%s.html</loc><lastmod>%s</lastmod></url>" % (BASE, t["slug"], REVISADO_ISO) for t in TERMINOS]
+    nuevas += ["  <url><loc>%s%s.html</loc><lastmod>%s</lastmod></url>" % (BASE, t["slug"], REVISADO_ISO) for t in TERMINOS if not es_breve(t)]
     lineas[fin:fin] = nuevas
     with open(ruta, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lineas) + "\n")
-    print("Listo: %d términos, %d fórmulas." % (len(TERMINOS), len(PEDIDOS)))
+    print("Listo: %d términos, %d fórmulas, %d fichas breves con noindex." % (
+        len(TERMINOS), len(PEDIDOS), sum(1 for t in TERMINOS if es_breve(t))))
 
 
 if __name__ == "__main__":

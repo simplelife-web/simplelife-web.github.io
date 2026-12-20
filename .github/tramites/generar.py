@@ -1074,7 +1074,7 @@ ORG = {"@type": "Organization", "name": "Simplelife", "url": BASE, "logo": BASE 
 def jl(o):
     return json.dumps(o, ensure_ascii=False, separators=(",", ":"))
 
-def head(title, desc, canon, ld):
+def head(title, desc, canon, ld, robots=""):
     return f'''<!doctype html>
 <html lang="es">
 <head>
@@ -1083,7 +1083,7 @@ def head(title, desc, canon, ld):
 <title>{e(title)}</title>
 <link rel="icon" href="../logo.svg" type="image/svg+xml">
 <meta name="description" content="{e(desc)}">
-<link rel="canonical" href="{canon}">
+<link rel="canonical" href="{canon}">{robots}
 <meta property="og:image" content="https://simplelife-web.github.io/og-imagen.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -1225,7 +1225,8 @@ def seccion(g):
 <div class="lista" id="lista">{"".join(tarjeta(d) for d in L)}</div>
 <p><a class="btn sec volver" href="./">← Ver todos los temas</a></p>
 '''
-    return head(f'Trámites de {g} | Trámite fácil Perú', f'Guías sencillas de trámites de {g} en el Perú: {s["desc"]}', url, ld) + body + FOOT
+    return head(f'Trámites de {g} | Trámite fácil Perú', f'Guías sencillas de trámites de {g} en el Perú: {s["desc"]}', url, ld,
+                '\n<meta name="robots" content="noindex, follow">') + body + FOOT
 
 def index():
     U = usados()
