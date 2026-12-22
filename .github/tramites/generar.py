@@ -1158,6 +1158,17 @@ def boton(n, u, sec=False):
         return f'<a class="{c}" href="{e(u)}" target="_blank" rel="noopener">{e(n)} ↗</a>'
     return f'<a class="{c}" href="{e(u)}">{e(n)} →</a>'
 
+# Guías de trámites que se ofrecen a Google (las más completas). Las demás siguen en el sitio y en el
+# buscador, con noindex y fuera de sitemap.xml. Al ampliar una guía, agregar aquí su slug y su línea en sitemap.xml.
+PRINCIPALES = set("""
+inscribir-recien-nacido inscribir-defuncion dni-menores duplicado-dni divorcio-rapido beca-18
+renovar-dni partida-nacimiento licencia-conducir copia-literal dni-electronico-primera-vez
+transferencia-vehicular constancia-solteria carne-conadis pension-contigo devolucion-impuestos
+revision-tecnica revalidar-licencia licencia-edificacion duplicado-licencia reclamo-indecopi
+matrimonio-civil licencia-funcionamiento cambiar-domicilio-dni denuncia-perdida-documentos
+multas-electorales
+""".split())
+
 def page(d):
     url = SITE + d["slug"] + ".html"
     g = grp(d); s = SEC[g]; surl = SITE + s["slug"] + ".html"
@@ -1211,7 +1222,8 @@ def page(d):
 <p class="acciones"><button type="button" class="btn sec" onclick="window.print()">Imprimir esta guía</button></p>
 </article>
 ''' + mas + '<div class="sl-anuncio" data-zona="tramite-final"></div>\n'
-    return head(f'{d["t"]} | Trámite fácil Perú', desc, url, ld) + body + FOOT
+    robots = "" if d["slug"] in PRINCIPALES else '\n<meta name="robots" content="noindex, follow">'
+    return head(f'{d["t"]} | Trámite fácil Perú', desc, url, ld, robots) + body + FOOT
 
 def seccion(g):
     s = SEC[g]; url = SITE + s["slug"] + ".html"
@@ -1279,6 +1291,8 @@ def index():
                 SITE, ld) + body + FOOT
 
 os.makedirs(OUT, exist_ok=True)
+faltan = PRINCIPALES - {d["slug"] for d in T}
+assert not faltan, f"slugs que no existen: {faltan}"
 for d in T:
     open(os.path.join(OUT, d["slug"] + ".html"), "w").write(page(d))
 for g in usados():
