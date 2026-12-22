@@ -1248,5 +1248,33 @@
  "jr. heroes de tarapaca 168, cercado de lima, lima": null,
  "asociacion cultural brisas del titicaca": null,
  "la posada del mirador, calle ermita 104 barranco": null,
- "calle ermita 104 barranco": null
+ "calle ermita 104 barranco": null,
+ "biblioteca icpna miraflores, av. angamos oeste 160, miraflores": null,
+ "av. angamos oeste 160, miraflores": [
+  -12.1134,
+  -77.03038
+ ],
+ "biblioteca icpna la molina, av. javier prado este 4625": null,
+ "av. javier prado este 4625": [
+  -12.08799,
+  -77.00333
+ ],
+ "biblioteca icpna lima centro, jr. cuzco 446": null,
+ "jr. cuzco 446": null,
+ "biblioteca icpna lima centro": null,
+ "biblioteca icpna san miguel, av. la marina 2469": null,
+ "av. la marina 2469": [
+  -12.07835,
+  -77.08893
+ ],
+ "atipico bar, av universitaria 7029": null,
+ "av universitaria 7029": [
+  -12.00961,
+  -77.08157
+ ],
+ "cine lumiere de la alianza francesa de miraflores, av. arequipa 4595": null,
+ "av. arequipa 4595": [
+  -12.11127,
+  -77.02966
+ ]
 }
