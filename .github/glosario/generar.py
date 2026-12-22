@@ -36,6 +36,7 @@ import terminos9  # noqa: E402
 import terminos10  # noqa: E402
 import terminos11  # noqa: E402
 from fuentes import FUENTES, BCRP_TITULOS  # noqa: E402
+from errores import ERRORES  # noqa: E402
 from variantes import VARIANTES  # noqa: E402
 
 BCRP_GLOSARIO = "https://www.bcrp.gob.pe/docs/Publicaciones/Glosario/Glosario-BCRP.pdf"
@@ -276,6 +277,13 @@ def _palabras(x):
     if isinstance(x, (list, tuple)):
         return sum(_palabras(y) for y in x)
     return 0
+
+
+# «Error frecuente» para las fichas principales que no tenían «Ten en cuenta».
+assert not set(ERRORES) - {t["slug"] for t in TERMINOS}, "errores.py tiene slugs que no existen"
+for t in TERMINOS:
+    if t["slug"] in ERRORES and not t.get("ojo"):
+        t["ojo"] = ["<strong>Error frecuente:</strong> " + ERRORES[t["slug"]]]
 
 
 # Solo las fichas principales se ofrecen a Google. Las demás siguen en el sitio y en el buscador del
