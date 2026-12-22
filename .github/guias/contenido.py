@@ -990,6 +990,464 @@ def anio_en_cifras(D):
         "fuentes": [D["fuentes"][k] for k in ("ipc", "tc", "tasa_ref", "pbi", "desempleo", "cobre", "embig") if k in D["fuentes"]],
     }
 
+
+# ---------- utilidades para las guías de enero ----------
+def var12_de(var):
+    """Serie de variación a 12 meses (%) a partir de variaciones mensuales (%)."""
+    out = []
+    for i in range(len(var["v"])):
+        if i < 12 or any(x is None for x in var["v"][i - 11:i + 1]):
+            out.append(None)
+            continue
+        f = 1.0
+        for x in var["v"][i - 11:i + 1]:
+            f *= 1 + x / 100
+        out.append((f - 1) * 100)
+    return {"x0": var["x0"], "v": out}
+
+
+def cambio12(s, ym):
+    a, b = valor_en(s, ym), valor_en(s, ym_mas(ym, -12))
+    return (a / b - 1) * 100 if a is not None and b else None
+
+
+def frase_cambio(c, sube="más caro", baja="más barato"):
+    if c is None:
+        return ""
+    if abs(c) < 1:
+        return "casi igual que hace un año"
+    return "%s %s que hace un año" % (pct(abs(c), 1), sube if c > 0 else baja)
+
+
+def en_indice(s, base):
+    """Índice = 100 en 'base' para una serie de niveles (precios)."""
+    x0, vals = recorte(s, base)
+    b = vals[0]
+    return x0, [(v / b * 100) if (v is not None and b) else None for v in vals]
+
+
+def ultimo_comun(*series):
+    """Último mes con dato en todas las series."""
+    ym = min(puntos(s)[-1][0] for s in series)
+    while any(valor_en(s, ym) is None for s in series):
+        ym = ym_mas(ym, -1)
+    return ym
+
+
+# ---------- 14. Petróleo y combustibles ----------
+def petroleo(D):
+    br = D["series"]["mundo:crude-oil-brent"]
+    tc = D["series"]["tc"]
+    comb = D["series"]["rubro:PN01309PM"]
+    ym = puntos(br)[-1][0]
+    v = valor_en(br, ym)
+    c12 = cambio12(br, ym)
+    alto, bajo = extremos(br, "2010-01")
+    # Brent en soles = US$ × tipo de cambio del mes
+    x0 = "2019-12"
+    _, brv = recorte(br, x0)
+    _, tcv = recorte(tc, x0)
+    sol = [a * b if a is not None and b is not None else None for a, b in zip(brv, tcv)]
+    b0 = sol[0]
+    sol_idx = [x / b0 * 100 if x is not None else None for x in sol]
+    _, comb_idx = indice_desde(comb, x0)
+    ymc = puntos(comb)[-1][0]
+    comb12 = acumulada(comb, ym_mas(ymc, -12), ymc)
+    comb_acum = acumulada(comb, x0, ymc)
+    ym_sol = max(i for i, x in enumerate(sol_idx) if x is not None)
+    graf1 = linea("Precio del petróleo Brent (US$ por barril, promedio de cada mes)",
+                  [{"nombre": "Petróleo Brent", "clase": "s1", "v": recorte(br, "2005-01")[1]}], "2005-01", unidad="", dec=1,
+                  nota="Banco Mundial, Commodity Price Data (Pink Sheet).")
+    n = min(len(sol_idx), len(comb_idx))
+    graf2 = linea("Petróleo en soles y combustibles en Lima (índice: dic. 2019 = 100)",
+                  [{"nombre": "Petróleo Brent en soles", "clase": "s1", "v": sol_idx[:n]},
+                   {"nombre": "Combustibles en el IPC de Lima", "clase": "s2", "v": comb_idx[:n]}], x0, unidad="", dec=1,
+                  nota="Cálculo propio: Brent (Banco Mundial) por el tipo de cambio promedio del mes (BCRP, serie PN01210PM); "
+                       "combustibles: variaciones mensuales del IPC de Lima encadenadas (BCRP, serie PN01309PM).")
+    secciones = [
+        card("Por qué el Perú mira el precio del petróleo",
+             "El Perú produce algo de petróleo y gas, pero compra en el exterior buena parte del crudo y del diésel que consume. Por eso el precio "
+             "internacional del petróleo llega, tarde o temprano, a los grifos, a los pasajes y al costo de transportar casi todo lo que se vende.",
+             "El precio que más se usa como referencia es el del <strong>Brent</strong>, un petróleo del mar del Norte que sirve de guía para "
+             "buena parte del mercado mundial. Se cotiza en dólares por barril (un barril son unos 159 litros)."),
+        card("Cómo va hoy",
+             "En %s, el Brent costó en promedio <strong>US$ %s por barril</strong>, %s. Desde 2010, el promedio mensual más alto fue "
+             "US$ %s (%s) y el más bajo, US$ %s (%s)."
+             % (mes_txt(ym, True), num(v, 1), frase_cambio(c12), num(alto[1], 1), mes_txt(alto[0], True), num(bajo[1], 1), mes_txt(bajo[0], True)),
+             graf1),
+        card("Del barril al grifo",
+             "Para un importador peruano no basta con mirar el precio en dólares: también importa cuántos soles cuesta cada dólar. Por eso en el "
+             "segundo gráfico convertimos el Brent a soles y lo comparamos con el rubro <strong>combustibles</strong> del IPC de Lima, que recoge "
+             "gasolina, diésel, gas y otros.",
+             graf2,
+             "De diciembre de 2019 a %s, los combustibles en Lima subieron %s en total, y %s en los últimos 12 meses. Al mismo mes, el petróleo en "
+             "soles estaba en %s (dic. 2019 = 100). Los combustibles no copian al crudo mes a mes: en el precio final también pesan los "
+             "impuestos, el transporte, los márgenes de los grifos y, a veces, mecanismos del Estado para suavizar las subidas, así que "
+             "suben y bajan con retraso y más suave."
+             % (mes_txt(ymc, True), pct(comb_acum, 1), pct(comb12, 1), num(sol_idx[ym_sol], 1))),
+        card("Qué mueve el precio del petróleo",
+             "<ul><li><strong>La economía mundial:</strong> cuando China, Estados Unidos o Europa crecen, usan más energía y el petróleo sube.</li>"
+             "<li><strong>La producción:</strong> los recortes o aumentos de los grandes productores cambian la oferta de un mes a otro.</li>"
+             "<li><strong>Guerras y tensiones:</strong> el miedo a que se corte el suministro sube el precio, aunque el corte no llegue a pasar.</li>"
+             "<li><strong>El dólar:</strong> como se cotiza en dólares, un dólar fuerte en el mundo suele abaratarlo un poco.</li></ul>",
+             "Es un buen ejemplo de <a href=\"../glosario/choques-de-oferta-y-demanda.html\">choque de oferta</a>: algo que pasa lejos y que no "
+             "controla el Banco Central puede subir la inflación del Perú en pocos meses."),
+    ]
+    return {
+        "corto": "El precio del petróleo se decide en el mundo, pero llega a los grifos del Perú. En %s, el barril de Brent costó US$ %s, %s; "
+                 "los combustibles en Lima subieron %s en los últimos 12 meses." % (mes_txt(ym, True), num(v, 1), frase_cambio(c12), pct(comb12, 1)),
+        "secciones": secciones,
+        "recuerda": [
+            "El Brent es el precio de referencia del petróleo en el mundo; se cotiza en dólares por barril.",
+            "En el precio del grifo pesan también el tipo de cambio, los impuestos y los márgenes, por eso no copia al crudo mes a mes.",
+            "Una subida fuerte del petróleo puede subir la inflación aunque la economía peruana no cambie.",
+        ],
+        "fuentes": [D["fuentes"]["mundo"], D["fuentes"]["tc"], D["fuentes"]["rubro:PN01309PM"], GLOSARIO_PDF],
+    }
+
+
+# ---------- 15. Trigo, maíz y aceite ----------
+GRANOS = [("wheat-us-hrw", "Trigo", "pan, fideos y galletas"), ("maize", "Maíz amarillo", "alimento de pollos y cerdos"),
+          ("soybean-oil", "Aceite de soya", "aceite de cocina"), ("rice-thai-5", "Arroz", "referencia mundial del arroz")]
+
+
+def granos(D):
+    S = D["series"]
+    ali = S["rubro:PN01383PM"]
+    ym = ultimo_comun(*[S["mundo:" + k] for k, _, _ in GRANOS])
+    base = "2019-12"
+    filas12, filas_ac, series = [], [], []
+    for k, nombre, uso in GRANOS:
+        s = S["mundo:" + k]
+        filas12.append((nombre, cambio12(s, ym)))
+        filas_ac.append((nombre, (valor_en(s, ym) / valor_en(s, base) - 1) * 100))
+    for (k, nombre, _), clase in zip(GRANOS[:3], ("s1", "s3", "s4")):
+        _, vals = en_indice(S["mundo:" + k], base)
+        series.append({"nombre": nombre + " (US$)", "clase": clase, "v": vals})
+    _, ali_idx = indice_desde(ali, base)
+    series.append({"nombre": "Alimentos y bebidas en Lima", "clase": "s2", "v": ali_idx})
+    n = min(len(s["v"]) for s in series)
+    for s in series:
+        s["v"] = s["v"][:n]
+    graf = linea("Granos en el mundo y alimentos en Lima (índice: dic. 2019 = 100)", series, base, unidad="", dec=1,
+                 nota="Cálculo propio. Granos: precios en dólares del Banco Mundial (Pink Sheet). Alimentos y bebidas: variaciones mensuales "
+                      "del IPC de Lima encadenadas (BCRP, serie PN01383PM).")
+    filas12.sort(key=lambda x: -x[1])
+    filas_ac.sort(key=lambda x: -x[1])
+    yma = puntos(ali)[-1][0]
+    ali_ac = acumulada(ali, base, yma)
+    sube = [n_ for n_, x in filas12 if x > 1]
+    baja = [n_ for n_, x in filas12 if x < -1]
+    if sube and baja:
+        resumen = "En el último año subieron %s y bajaron %s." % (", ".join(sube), ", ".join(baja))
+    elif sube:
+        resumen = "En el último año subieron todos los que tienen un cambio claro: %s." % ", ".join(sube)
+    elif baja:
+        resumen = "En el último año bajaron %s." % ", ".join(baja)
+    else:
+        resumen = "En el último año casi no cambiaron."
+    secciones = [
+        card("Lo que comemos también se compra afuera",
+             "Una parte importante de lo que llega a la mesa peruana depende de precios que se fijan en el mundo. El Perú compra en el exterior "
+             "la mayor parte del <strong>trigo</strong> con el que se hacen el pan y los fideos, buena parte del <strong>maíz amarillo</strong> que "
+             "comen los pollos de granja y el <strong>aceite de soya</strong> de muchas cocinas.",
+             "Por eso, cuando una sequía en otro continente o un conflicto entre países productores sube el precio de los granos, el efecto llega "
+             "meses después al pan, al pollo y al aceite. A esto se le llama <a href=\"../glosario/inflacion-importada.html\">inflación importada</a>."),
+        card("Cómo van hoy",
+             "Comparamos el precio en dólares de cada producto en %s con el del mismo mes del año anterior. %s"
+             % (mes_txt(ym, True), resumen),
+             barras("Cambio del precio internacional en los últimos 12 meses (a %s, en dólares)" % mes_txt(ym), filas12,
+                    nota="Banco Mundial, Commodity Price Data (Pink Sheet). Cálculo propio."),
+             barras("Cambio desde diciembre de 2019 (a %s, en dólares)" % mes_txt(ym), filas_ac,
+                    nota="Banco Mundial, Commodity Price Data (Pink Sheet). Cálculo propio.")),
+        card("Del puerto al mercado",
+             "El gráfico pone juntos los precios mundiales de los granos y el rubro <strong>alimentos y bebidas</strong> del IPC de Lima, todos "
+             "con diciembre de 2019 igual a 100. De diciembre de 2019 a %s, los alimentos y bebidas subieron %s en Lima."
+             % (mes_txt(yma, True), pct(ali_ac, 1)),
+             graf,
+             "Los alimentos en Lima no siguen a los granos uno a uno: el grano es solo una parte del costo final, junto con el transporte, "
+             "la mano de obra, los alquileres de los puestos y el margen de cada comerciante. Además, cuando los granos bajan, los precios en el "
+             "mercado suelen bajar más lento de lo que subieron."),
+        card("Qué puedes hacer con esto",
+             "Si ves que los granos suben fuerte en el mundo, es probable que el pan, los fideos, el aceite o el pollo suban en los meses siguientes. "
+             "Para ver cómo van los precios en Lima mes a mes, usa la sección de <a href=\"../precios/\">precios del Perú y del mundo</a>, donde "
+             "también están otros 70 productos internacionales."),
+    ]
+    return {
+        "corto": "El pan, los fideos, el pollo y el aceite dependen de granos que el Perú compra en el mundo. Aquí ves cómo van el trigo, el maíz, "
+                 "el aceite de soya y el arroz (datos a %s) y cómo se compara con los alimentos en Lima." % mes_txt(ym, True),
+        "secciones": secciones,
+        "recuerda": [
+            "El trigo, el maíz amarillo y el aceite de soya que usa el Perú vienen en gran parte del exterior.",
+            "Los precios mundiales llegan al mercado con meses de retraso y mezclados con otros costos.",
+            "La inflación importada es la que entra al país por los precios de lo que compramos afuera.",
+        ],
+        "fuentes": [D["fuentes"]["mundo"], D["fuentes"]["rubro:PN01383PM"], GLOSARIO_PDF],
+    }
+
+
+# ---------- 16. Oro y plata ----------
+def oro_plata(D):
+    au = D["series"]["mundo:gold"]
+    ag = D["series"]["mundo:silver"]
+    ym = ultimo_comun(au, ag)
+    vau, vag = valor_en(au, ym), valor_en(ag, ym)
+    c_au, c_ag = cambio12(au, ym), cambio12(ag, ym)
+    alto_au = max(puntos(au), key=lambda p: p[1])
+    alto_ag = max(puntos(ag), key=lambda p: p[1])
+    au05 = valor_en(au, "2005-01")
+    graf = linea("Precio del oro (US$ por onza troy, promedio de cada mes)",
+                 [{"nombre": "Oro", "clase": "s1", "v": recorte(au, "2000-01")[1]}], "2000-01", unidad="", dec=0,
+                 nota="Banco Mundial, Commodity Price Data (Pink Sheet).")
+    graf2 = linea("Precio de la plata (US$ por onza troy, promedio de cada mes)",
+                  [{"nombre": "Plata", "clase": "s2", "v": recorte(ag, "2000-01")[1]}], "2000-01", unidad="", dec=1,
+                  nota="Banco Mundial, Commodity Price Data (Pink Sheet).")
+    record = alto_au[0] >= ym_mas(ym, -2)
+    secciones = [
+        card("El Perú, país de oro y plata",
+             "Después del cobre, el oro es uno de los productos que más dólares le deja al Perú por exportaciones, y el país está entre los "
+             "grandes productores de plata del mundo. Cuando estos metales suben, entran más dólares, las mineras pagan más impuestos y crece el "
+             "<a href=\"../glosario/canon.html\">canon</a> que reciben las regiones donde se extraen.",
+             "Ambos se cotizan en dólares por <strong>onza troy</strong>, una medida usada para metales preciosos que equivale a unos 31 gramos."),
+        card("El oro hoy",
+             "En %s, la onza de oro costó en promedio <strong>US$ %s</strong>, %s. %s En enero de 2005 costaba US$ %s."
+             % (mes_txt(ym, True), num(vau, 0), frase_cambio(c_au),
+                ("Está muy cerca de su máximo histórico mensual, que fue US$ %s en %s." % (num(alto_au[1], 0), mes_txt(alto_au[0], True)))
+                if record else ("Su máximo mensual fue US$ %s, en %s." % (num(alto_au[1], 0), mes_txt(alto_au[0], True))),
+                num(au05, 0)),
+             graf),
+        card("La plata hoy",
+             "En %s, la onza de plata costó en promedio <strong>US$ %s</strong>, %s. Su máximo mensual de la serie fue US$ %s, en %s. "
+             "La plata se mueve parecido al oro, pero con saltos más grandes, porque además de joya y reserva de valor se usa mucho en la "
+             "industria: paneles solares, electrónica y aparatos médicos."
+             % (mes_txt(ym, True), num(vag, 1), frase_cambio(c_ag), num(alto_ag[1], 1), mes_txt(alto_ag[0], True)),
+             graf2),
+        card("Por qué sube o baja el oro",
+             "<ul><li><strong>Miedo e incertidumbre:</strong> en épocas de crisis o guerras, muchos inversionistas compran oro para proteger su dinero; "
+             "por eso se le llama activo «refugio».</li>"
+             "<li><strong>Tasas de interés:</strong> el oro no paga intereses. Cuando las tasas en Estados Unidos suben, guardar oro resulta menos "
+             "atractivo que un bono; cuando bajan, ocurre lo contrario.</li>"
+             "<li><strong>Bancos centrales:</strong> varios bancos centrales compran oro para sus reservas, y eso sostiene la demanda.</li>"
+             "<li><strong>El dólar:</strong> un dólar débil en el mundo suele ir junto con un oro más caro.</li></ul>",
+             "Un oro caro es buena noticia para la balanza comercial del Perú, pero también tiene un lado malo: hace más rentable la minería ilegal, "
+             "que daña ríos y bosques y no paga impuestos."),
+    ]
+    return {
+        "corto": "El oro y la plata son de los productos que más dólares le dejan al Perú. En %s, la onza de oro costó US$ %s (%s) y la de plata, "
+                 "US$ %s." % (mes_txt(ym, True), num(vau, 0), frase_cambio(c_au), num(vag, 1)),
+        "secciones": secciones,
+        "recuerda": [
+            "El oro y la plata se cotizan en dólares por onza troy (unos 31 gramos).",
+            "El oro suele subir en tiempos de miedo y cuando bajan las tasas de interés en Estados Unidos.",
+            "Metales caros traen más dólares, impuestos y canon, pero también impulsan la minería ilegal.",
+        ],
+        "fuentes": [D["fuentes"]["mundo"], GLOSARIO_PDF],
+    }
+
+
+# ---------- 17. Servicios que no bajan ----------
+SERV = [("PN01305PM", "s1"), ("PN01303PM", "s2"), ("PN01304PM", "s3")]
+BIENES = [("PN01298PM", None), ("PN01299PM", None)]
+
+
+def servicios(D):
+    S = D["series"]
+    tot = S["rubro:PN01271PM"]
+    ym = puntos(tot)[-1][0]
+    base = "2009-12"
+    filas = []
+    for cod, _ in SERV + [("PN01306PM", None)] + BIENES:
+        r = S.get("rubro:" + cod)
+        if r and puntos(r)[-1][0] == ym:
+            filas.append((r["nombre"], acumulada(r, base, ym)))
+    total = acumulada(tot, base, ym)
+    PROM = "Todo el IPC (promedio)"
+    filas.sort(key=lambda x: -x[1])
+    bar = barras("Subida acumulada de precios, de diciembre de 2009 a %s" % mes_txt(ym),
+                 sorted(filas + [(PROM, total)], key=lambda x: -x[1]), destacar=[PROM],
+                 nota="Cálculo propio con las variaciones mensuales del IPC de Lima (BCRP).")
+    # meses en que bajó cada rubro en los últimos 10 años
+    desde = ym_mas(ym, -119)
+    bajas = []
+    for cod, _ in SERV + BIENES:
+        r = S["rubro:" + cod]
+        p = puntos(r, desde)
+        bajas.append((r["nombre"], sum(1 for _, x in p if x < 0), len(p)))
+    tabla = ('<div class="g-tabla"><table><thead><tr><th scope="col">Rubro</th><th scope="col">Meses en que bajó</th>'
+             '<th scope="col">De un total de</th></tr></thead><tbody>%s</tbody></table></div>'
+             '<p class="g-nota">Últimos 10 años, hasta %s. Cálculo propio con series del BCRP.</p>'
+             % ("".join("<tr><th scope=\"row\">%s</th><td>%d</td><td>%d</td></tr>" % b for b in bajas), mes_txt(ym)))
+    series = []
+    for cod, clase in SERV:
+        _, vals = indice_desde(S["rubro:" + cod], base)
+        series.append({"nombre": S["rubro:" + cod]["nombre"], "clase": clase, "v": vals})
+    _, rv = indice_desde(S["rubro:PN01298PM"], base)
+    series.append({"nombre": S["rubro:PN01298PM"]["nombre"], "clase": "s4", "v": rv})
+    graf = linea("Servicios y bienes desde diciembre de 2009 (índice: dic. 2009 = 100)", series, base, unidad="", dec=1,
+                 nota="Cálculo propio: se encadenan las variaciones mensuales del IPC de Lima publicadas por el BCRP.")
+    arriba, abajo = filas[0], filas[-1]
+    pocas = [b[0] for b in bajas if b[1] <= 6]
+    muchas = [b for b in bajas if b[1] > 6]
+    serv_n = pocas or [S["rubro:" + c]["nombre"] for c, _ in SERV]
+    secciones = [
+        card("Dos tipos de precios",
+             "Dentro de la canasta del IPC hay <strong>bienes</strong>, como la ropa, los zapatos o un televisor, y <strong>servicios</strong>, "
+             "como el alquiler, la pensión del colegio o la consulta médica. Sus precios se comportan muy distinto, y entender por qué ayuda a "
+             "planificar los gastos de la familia.",
+             "Para verlo, calculamos cuánto subió cada rubro en los últimos años con las cifras mensuales del IPC de Lima que publica el BCRP."),
+        card("Lo que más subió",
+             "De diciembre de 2009 a %s, todo el IPC subió %s. El rubro que más subió fue «%s» (%s) y el que menos, «%s» (%s)."
+             % (mes_txt(ym, True), pct(total, 1), arriba[0], pct(arriba[1], 1), abajo[0], pct(abajo[1], 1)),
+             bar, graf),
+        card("Los que casi nunca bajan",
+             "La tabla cuenta en cuántos meses de los últimos diez años bajó el precio de cada rubro. %s bajaron muy pocas veces: suben un poco "
+             "casi todos los meses, o de golpe una vez al año, como las pensiones en marzo. %s"
+             % (" y ".join("«%s»" % x for x in serv_n), " ".join(
+                 "«%s» bajó en %d de %d meses%s." % (b[0], b[1], b[2], ": el alquiler depende mucho de cuántas viviendas hay disponibles y "
+                 "de la demanda de cada zona" if "lquiler" in b[0] else "") for b in muchas)),
+             tabla),
+        card("Por qué pasa",
+             "La ropa, los electrodomésticos y otros bienes se pueden traer de otros países; si aquí suben mucho, entra competencia de afuera. "
+             "Además, las fábricas producen cada vez más con menos costo. Son <a href=\"../glosario/bienes-transables-y-no-transables.html\">bienes "
+             "transables</a>.",
+             "Un servicio, en cambio, se produce aquí y casi siempre con el trabajo de personas: un profesor no puede dar clase a muchos más alumnos "
+             "cada año, ni un médico atender el doble de pacientes. Cuando los sueldos del país suben, esos servicios se encarecen aunque nadie "
+             "haga nada distinto. Por eso, a lo largo de los años, la educación y la salud pesan cada vez más en el presupuesto."),
+        card("Qué hacer con esta información",
+             "Al planificar gastos a varios años, como la educación de un hijo o un alquiler, conviene suponer que esos precios subirán más que la "
+             "inflación promedio. Para comparar montos de distintos años usa la <a href=\"../inflacion/\">calculadora de inflación</a>, y para "
+             "ver todos los rubros mes a mes, <a href=\"../precios/\">precios del Perú y del mundo</a>."),
+    ]
+    return {
+        "corto": "Los bienes como la ropa o los electrodomésticos suben despacio y a veces bajan; servicios como la educación y la salud "
+                 "casi nunca bajan. De diciembre de 2009 a %s, el IPC de Lima subió %s, pero «%s» subió %s."
+                 % (mes_txt(ym, True), pct(total, 1), arriba[0], pct(arriba[1], 1)),
+        "secciones": secciones,
+        "recuerda": [
+            "Los servicios hechos por personas, como la educación, suelen subir más que el promedio a lo largo de los años.",
+            "Los bienes que se pueden importar tienen la competencia de afuera, y eso frena sus precios.",
+            "Para planificar gastos de varios años, no basta con la inflación promedio: mira el rubro que te toca.",
+        ],
+        "fuentes": [D["fuentes"]["rubro:" + c] for c in ["PN01271PM"] + [c for c, _ in SERV + [("PN01306PM", None)] + BIENES]
+                    if "rubro:" + c in D["fuentes"]],
+    }
+
+
+# ---------- 18. Inflación importada y dólar ----------
+def importada(D):
+    S = D["series"]
+    imp = S["rubro:PN01317PM"]
+    tc = S["tc"]
+    x0 = "2003-01"
+    imp12 = var12_de(imp)
+    _, iv = recorte(imp12, x0)
+    tc12 = [cambio12(tc, ym_mas(x0, i)) for i in range(len(iv))]
+    _, totv = recorte(S["inflacion12"], x0)
+    n = min(len(iv), len(totv))
+    ym = ym_mas(x0, max(i for i in range(n) if iv[i] is not None and tc12[i] is not None))
+    k = (int(ym[:4]) - 2003) * 12 + int(ym[5:7]) - 1
+    graf = linea("Precios de productos importados y precio del dólar: cambio en 12 meses (%)",
+                 [{"nombre": "Productos importados (IPC)", "clase": "s1", "v": iv[:n]},
+                  {"nombre": "Dólar (tipo de cambio)", "clase": "s2", "v": tc12[:n]},
+                  {"nombre": "Todo el IPC", "clase": "s3", "v": totv[:n]}], x0, unidad="%", dec=1, cero=True,
+                 nota="Cálculo propio con series del BCRP: IPC de productos importados (PN01317PM), tipo de cambio (PN01210PM) e IPC de Lima (PN38705PM).")
+    # ¿en cuántos años el signo coincidió?
+    mismos = tot = 0
+    for i in range(0, n, 12):
+        if iv[i] is not None and tc12[i] is not None and abs(tc12[i]) > 3:
+            tot += 1
+            mismos += (iv[i] > 0) == (tc12[i] > 0)
+    secciones = [
+        card("Qué es la inflación importada",
+             "Una parte de lo que compramos viene de afuera o se hace con insumos importados: autos, celulares, medicinas, repuestos, trigo. "
+             "Sus precios en soles dependen de dos cosas: lo que cuestan en el mundo y cuántos soles hay que pagar por cada dólar. Cuando suben, "
+             "empujan la inflación del país aunque aquí nada haya cambiado. A eso se le llama "
+             "<a href=\"../glosario/inflacion-importada.html\">inflación importada</a>.",
+             "El BCRP publica un índice del IPC que agrupa los productos importados. Lo comparamos con el cambio del dólar en el mismo periodo."),
+        card("Cómo va hoy",
+             "En los 12 meses hasta %s, los productos importados del IPC variaron <strong>%s</strong>, el dólar %s y todo el IPC %s."
+             % (mes_txt(ym, True), pct(iv[k], 1), pct(tc12[k], 1), pct(totv[k], 2) if totv[k] is not None else "—"),
+             graf),
+        card("¿Se mueven juntos?",
+             "Tomando un dato por año desde 2003, en los años en que el dólar se movió más de 3 %%, los precios de los importados se movieron en la "
+             "misma dirección en %d de %d casos. %s" % (mismos, tot,
+                 "La relación es clara: cuando el dólar sube fuerte, los importados suelen encarecerse." if tot and mismos / tot >= 0.7 else
+                 "La relación existe, pero no es automática: a veces los precios en el mundo bajan al mismo tiempo que el dólar sube, y "
+                 "una cosa compensa a la otra. Por eso conviene mirar las dos."),
+             "A cuánto de la subida del dólar pasa a los precios se le llama <a href=\"../glosario/efecto-traspaso.html\">efecto traspaso</a>. En el "
+             "Perú es menor que hace treinta años, porque la inflación es más baja y la gente confía más en el sol; pero sigue existiendo, y es "
+             "una de las razones por las que el BCRP vigila de cerca el tipo de cambio."),
+        card("Qué significa para ti",
+             "Si piensas comprar algo importado y caro, como un auto, un electrodoméstico o una computadora, el tipo de cambio pesa mucho en el "
+             "precio final. Para seguir el dólar mes a mes, lee la guía del <a href=\"precio-del-dolar-en-el-peru.html\">precio del dólar</a>."),
+    ]
+    return {
+        "corto": "Cuando el dólar sube, lo que viene de afuera se encarece en soles. En los 12 meses hasta %s, los productos importados del IPC "
+                 "variaron %s y el dólar %s." % (mes_txt(ym, True), pct(iv[k], 1), pct(tc12[k], 1)),
+        "secciones": secciones,
+        "recuerda": [
+            "La inflación importada entra por los precios mundiales y por el tipo de cambio.",
+            "El efecto traspaso es la parte de la subida del dólar que llega a los precios.",
+            "Un dólar estable ayuda a que la inflación se quede en la meta.",
+        ],
+        "fuentes": [D["fuentes"]["rubro:PN01317PM"], D["fuentes"]["tc"], D["fuentes"]["ipc"], GLOSARIO_PDF],
+    }
+
+
+# ---------- 19. Precios al por mayor ----------
+def por_mayor(D):
+    S = D["series"]
+    may = S["rubro:PN01286PM"]
+    x0 = "2003-01"
+    m12 = var12_de(may)
+    _, mv = recorte(m12, x0)
+    _, cv = recorte(S["inflacion12"], x0)
+    n = min(len(mv), len(cv))
+    k = max(i for i in range(n) if mv[i] is not None and cv[i] is not None)
+    ym = ym_mas(x0, k)
+    graf = linea("Precios al por mayor y precios al consumidor: cambio en 12 meses (%)",
+                 [{"nombre": "Al por mayor", "clase": "s1", "v": mv[:n]}, {"nombre": "Al consumidor (IPC de Lima)", "clase": "s2", "v": cv[:n]}],
+                 x0, unidad="%", dec=1, cero=True,
+                 nota="Cálculo propio con series del BCRP: índice de precios al por mayor (PN01286PM) e IPC de Lima (PN38705PM).")
+    pares = [(mv[i], cv[i]) for i in range(n) if mv[i] is not None and cv[i] is not None]
+    rango_m = max(p[0] for p in pares) - min(p[0] for p in pares)
+    rango_c = max(p[1] for p in pares) - min(p[1] for p in pares)
+    arriba = mv[k] > cv[k]
+    secciones = [
+        card("Dos termómetros de precios",
+             "El índice de precios al consumidor (IPC) mide lo que pagan las familias en el mercado, la tienda o el colegio. El "
+             "<a href=\"../glosario/precios-al-por-mayor.html\">índice de precios al por mayor</a> mide otra cosa: lo que pagan los negocios cuando "
+             "compran en grandes cantidades a productores e importadores, como insumos, materiales, combustibles o productos para revender.",
+             "Como los negocios trasladan una parte de sus costos a sus clientes, lo que pasa al por mayor suele dar pistas de lo que vendrá en "
+             "las tiendas."),
+        card("Cómo va hoy",
+             "En los 12 meses hasta %s, los precios al por mayor variaron <strong>%s</strong> y los precios al consumidor <strong>%s</strong>. "
+             "%s" % (mes_txt(ym, True), pct(mv[k], 1), pct(cv[k], 2),
+                     "Hoy los precios al por mayor suben más rápido: si eso sigue, los negocios podrían trasladar parte de esos costos a sus precios."
+                     if arriba else "Hoy los precios al por mayor suben más lento que los del consumidor, lo que quita presión a las tiendas."),
+             graf),
+        card("Por qué al por mayor se mueve más",
+             "Desde 2003, la inflación al por mayor se movió en un rango de %s puntos, frente a %s puntos de la inflación al consumidor. La razón "
+             "es que al por mayor pesan mucho los productos cuyo precio se decide en el mundo, como el petróleo, los metales y los granos, que "
+             "suben y bajan fuerte. En el precio al consumidor, en cambio, pesan más los servicios, los alquileres y los sueldos, que cambian despacio."
+             % (num(rango_m, 1), num(rango_c, 1))),
+        card("Cómo usarlo",
+             "Ningún índice adivina el futuro, pero si ves que los precios al por mayor suben fuerte varios meses seguidos, es razonable esperar "
+             "que algunos precios en las tiendas suban después. Para entender el lado del consumidor, lee la guía de la "
+             "<a href=\"inflacion-en-el-peru.html\">inflación en el Perú</a> y la de <a href=\"que-subio-mas-de-precio.html\">qué subió más</a>."),
+    ]
+    return {
+        "corto": "Los precios al por mayor son los que pagan los negocios al comprar en grande, y suelen adelantar lo que pasa en las tiendas. "
+                 "En los 12 meses hasta %s variaron %s, frente a %s de los precios al consumidor." % (mes_txt(ym, True), pct(mv[k], 1), pct(cv[k], 2)),
+        "secciones": secciones,
+        "recuerda": [
+            "Precios al por mayor: lo que pagan los negocios. IPC: lo que pagan las familias.",
+            "Los precios al por mayor se mueven más porque pesan mucho los productos con precio internacional.",
+            "Una subida larga al por mayor suele llegar, en parte, a las tiendas.",
+        ],
+        "fuentes": [D["fuentes"]["rubro:PN01286PM"], D["fuentes"]["ipc"], GLOSARIO_PDF],
+    }
+
 GUIAS = [
     {"slug": "inflacion-en-el-peru", "publicar": "2026-11-23", "emoji": "🎈", "tema": "Precios", "minutos": 5,
      "titulo": "La inflación en el Perú: qué es, cómo va y por qué la meta es 2 %",
@@ -1077,4 +1535,42 @@ GUIAS = [
      "necesita": ["inflacion12", "tc", "tasa_ref", "pbi", "desempleo", "cobre", "embig"], "cuerpo": anio_en_cifras,
      "glosario": [("inflacion", "Inflación"), ("tipo-de-cambio", "Tipo de cambio"), ("pbi", "PBI"), ("tasa-de-desempleo", "Tasa de desempleo"),
                   ("riesgo-pais", "Riesgo país")]},
+    {"slug": "petroleo-y-combustibles-en-el-peru", "publicar": "2027-01-05", "emoji": "🛢️", "tema": "Precios", "minutos": 4,
+     "titulo": "Del barril al grifo: el petróleo y los combustibles en el Perú",
+     "descripcion": "Cuánto cuesta el petróleo en el mundo, cómo llega a los grifos de Lima y qué mueve su precio. Con gráficos propios del Brent en dólares y en soles.",
+     "necesita": ["mundo:crude-oil-brent", "tc", "rubro:PN01309PM"], "cuerpo": petroleo,
+     "glosario": [("choques-de-oferta-y-demanda", "Choques de oferta"), ("inflacion-importada", "Inflación importada"),
+                  ("materias-primas", "Materias primas"), ("tipo-de-cambio", "Tipo de cambio")]},
+    {"slug": "trigo-maiz-y-aceite", "publicar": "2027-01-08", "emoji": "🌾", "tema": "Precios", "minutos": 4,
+     "titulo": "Trigo, maíz y aceite: los precios del mundo que llegan a tu mesa",
+     "descripcion": "Cómo van los precios mundiales del trigo, el maíz, el aceite de soya y el arroz, y cómo se comparan con los alimentos en Lima. Con gráficos propios.",
+     "necesita": ["mundo:wheat-us-hrw", "mundo:maize", "mundo:soybean-oil", "mundo:rice-thai-5", "rubro:PN01383PM"], "cuerpo": granos,
+     "herramienta": ("../precios/", "Ver todos los precios del mundo →"),
+     "glosario": [("inflacion-importada", "Inflación importada"), ("materias-primas", "Materias primas"),
+                  ("exportaciones-e-importaciones", "Exportaciones e importaciones"), ("canasta-de-consumo", "Canasta de consumo")]},
+    {"slug": "oro-y-plata-y-el-peru", "publicar": "2027-01-12", "emoji": "🥇", "tema": "Comercio exterior", "minutos": 4,
+     "titulo": "El oro y la plata: cuánto valen y por qué le importan al Perú",
+     "descripcion": "El precio del oro y de la plata hoy, sus máximos, qué los hace subir o bajar y qué significan para el Perú. Con gráficos desde 2000.",
+     "necesita": ["mundo:gold", "mundo:silver"], "cuerpo": oro_plata,
+     "glosario": [("canon", "Canon"), ("materias-primas", "Materias primas"), ("balanza-comercial", "Balanza comercial"),
+                  ("exportaciones-tradicionales-y-no-tradicionales", "Exportaciones tradicionales")]},
+    {"slug": "educacion-y-salud-precios-que-no-bajan", "publicar": "2027-01-15", "emoji": "🏫", "tema": "Precios", "minutos": 5,
+     "titulo": "Educación y salud: los precios que casi nunca bajan",
+     "descripcion": "Por qué servicios como la educación y la salud suben más que los bienes, cuánto subió cada rubro desde 2009 y en cuántos meses bajaron. Con datos del IPC de Lima.",
+     "necesita": ["rubro:PN01271PM", "rubro:PN01305PM", "rubro:PN01303PM", "rubro:PN01304PM", "rubro:PN01298PM", "rubro:PN01299PM"],
+     "cuerpo": servicios,
+     "herramienta": ("../inflacion/", "Calcula cuánto valen hoy tus soles de otro año →"),
+     "glosario": [("bienes-transables-y-no-transables", "Bienes transables y no transables"), ("costo-de-vida", "Costo de vida"),
+                  ("ipc", "IPC"), ("inflacion-subyacente", "Inflación subyacente")]},
+    {"slug": "inflacion-importada-y-dolar", "publicar": "2027-01-19", "emoji": "📦", "tema": "Dólar", "minutos": 4,
+     "titulo": "Cuando el dólar sube, ¿suben los precios? La inflación importada",
+     "descripcion": "Cómo el tipo de cambio llega a los precios de lo importado, cómo va hoy y qué es el efecto traspaso. Con un gráfico propio desde 2003.",
+     "necesita": ["rubro:PN01317PM", "tc", "inflacion12"], "cuerpo": importada,
+     "glosario": [("inflacion-importada", "Inflación importada"), ("efecto-traspaso", "Efecto traspaso"), ("tipo-de-cambio", "Tipo de cambio"),
+                  ("dolarizacion", "Dolarización")]},
+    {"slug": "precios-al-por-mayor", "publicar": "2027-01-22", "emoji": "🏭", "tema": "Precios", "minutos": 4,
+     "titulo": "Precios al por mayor: la pista de lo que viene en las tiendas",
+     "descripcion": "Qué son los precios al por mayor, cómo van frente a los precios al consumidor y por qué se mueven más. Con un gráfico propio desde 2003.",
+     "necesita": ["rubro:PN01286PM", "inflacion12"], "cuerpo": por_mayor,
+     "glosario": [("precios-al-por-mayor", "Precios al por mayor"), ("ipc", "IPC"), ("inflacion", "Inflación"), ("materias-primas", "Materias primas")]},
 ]
