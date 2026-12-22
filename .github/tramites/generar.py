@@ -1169,6 +1169,159 @@ matrimonio-civil licencia-funcionamiento cambiar-domicilio-dni denuncia-perdida-
 multas-electorales
 """.split())
 
+# Cuánto demora y qué hacer si te observan (guías principales).
+# Cada dato viene de la fuente enlazada; si la fuente no da el plazo, se dice.
+REV_PLAZOS = "22 de diciembre de 2026"
+_DNI = ("Si en «Consultar estado de tu trámite» sale «Observado/Anulado», el RENIEC pide que escribas a su asistente Renata WEB (identidad.reniec.gob.pe) o llames al (01) 315-2700 o al (01) 315-4000, anexo 1900.")
+_RECURSO = "Si te lo niegan con una resolución, la ley general da 15 días hábiles para presentar un recurso (Ley 27444)."
+_F_ESTADO = ("gob.pe: estado del trámite del DNI", "https://www.gob.pe/13388-consultar-estado-de-tu-tramite-para-la-entrega-de-tu-dni")
+_F_LEY = ("El Peruano: plazo para recursos (Ley 31603)", "https://busquedas.elperuano.pe/dispositivo/NL/2122112-3")
+_F_CONST = ("gob.pe: constancia negativa en el RENIEC", "https://www.gob.pe/21514")
+_F_EXAM = ("gob.pe: examen de reglas de tránsito", "https://www.gob.pe/196-rendir-examen-de-reglas-de-transito-para-obtener-licencia-de-conducir-brevete")
+
+# slug: (cuánto demora, si te observan, fuentes)
+PLAZOS = {
+"inscribir-recien-nacido": (
+    "Tienes 60 días calendario desde el nacimiento para inscribirlo (90 en centros poblados y comunidades nativas). La fuente oficial no indica cuánto demora el acta; la primera copia certificada se entrega gratis cuando revisan los documentos.",
+    "La fuente oficial no describe qué hacer si observan la inscripción: pregunta en la misma oficina qué falta. " + _RECURSO,
+    [("gob.pe: registrar a un recién nacido", "https://www.gob.pe/21507-registrar-a-un-recien-nacido-en-la-municipalidad"),
+     ("gob.pe: inscripción ordinaria (ejemplo municipal)", "https://www.gob.pe/103780"), _F_LEY]),
+"inscribir-defuncion": (
+    "El DNI de la persona aparece como fallecido en 5 a 7 días hábiles, aproximadamente.",
+    "La fuente oficial no indica qué hacer si la observan. Consulta en la oficina del RENIEC, con Renata WEB o al (01) 315-2700.",
+    [("gob.pe: inscribir acta de defunción", "https://www.gob.pe/22436-inscribir-acta-de-defuncion-en-reniec"), _F_CONST]),
+"dni-menores": (
+    "Primer DNI electrónico: aproximadamente 15 días hábiles. Si pides recogerlo en otro lugar (S/ 5.00 más), se suman de 10 a 15 días.",
+    _DNI,
+    [("gob.pe: DNI de menores por primera vez", "https://www.gob.pe/98863"), _F_ESTADO]),
+"dni-electronico-primera-vez": (
+    "De 10 a 15 días hábiles, aproximadamente. Si pides recogerlo en otro lugar (S/ 5.00 más), se suman de 10 a 15 días.",
+    _DNI,
+    [("gob.pe: DNI por primera vez desde los 17 años", "https://www.gob.pe/98896"), _F_ESTADO]),
+"renovar-dni": (
+    "En oficina, el RENIEC indica unos 10 días hábiles. Puedes ver el avance en «Consultar estado de tu trámite».",
+    _DNI,
+    [("gob.pe: renovar DNI", "https://www.gob.pe/250-renovar-dni-para-mayores-de-17-anos"), _F_ESTADO]),
+"duplicado-dni": (
+    "Unos 10 días hábiles. Si lo pides en oficina y cambias el lugar de entrega (S/ 5.00 más), se suman de 10 a 15 días.",
+    _DNI,
+    [("gob.pe: duplicado de DNI", "https://www.gob.pe/224-solicitar-duplicado-de-dni"), _F_ESTADO]),
+"cambiar-domicilio-dni": (
+    "De 10 a 15 días hábiles, aproximadamente. Si pides recogerlo en otro centro (S/ 5.00 más), la espera sube en 15 días hábiles.",
+    _DNI,
+    [("gob.pe: actualizar domicilio en el DNI", "https://www.gob.pe/238-rectificacion-de-datos-del-dni-actualizar-domicilio-en-tu-dni"), _F_ESTADO]),
+"partida-nacimiento": (
+    "En las oficinas del RENIEC el acta se entrega de inmediato. En una municipalidad puede tomar unos minutos.",
+    "La fuente oficial no describe observaciones para este trámite. Si tu acta no aparece o tiene un error, consúltalo en la oficina o con Renata WEB.",
+    [("gob.pe: copia certificada de acta en el RENIEC", "https://www.gob.pe/434-solicitar-copia-certificada-de-acta-o-partida-en-reniec"),
+     ("gob.pe: partida en una municipalidad (ejemplo)", "https://www.gob.pe/112230")]),
+"constancia-solteria": (
+    "El RENIEC no fija un plazo en su ficha: en oficina te dan la fecha de recojo y, por internet, llega a tu correo. En una municipalidad puede ser distinto (por ejemplo, 3 días hábiles en La Arena).",
+    "La fuente oficial no indica qué hacer si observan el pedido: consulta con Renata WEB o al (01) 315-2700.",
+    [_F_CONST, ("gob.pe: constancia negativa en una municipalidad", "https://www.gob.pe/23314-solicitar-constancia-negativa-de-inscripcion-de-nacimiento-matrimonio-o-defuncion?child=47150")]),
+"matrimonio-civil": (
+    "El aviso (edicto) se publica 8 días; si nadie se opone, pueden casarse dentro de los 4 meses siguientes. Presenta todo con tiempo: según la municipalidad, piden hacerlo desde 15 días hábiles hasta 30 días calendario antes.",
+    "En la revisión de documentos, el personal te indica cómo corregir lo observado.",
+    [("gob.pe: matrimonio civil (San Juan de Lurigancho)", "https://www.gob.pe/20411-contraer-matrimonio-civil?child=42037"),
+     ("gob.pe: matrimonio civil (Mi Perú)", "https://www.gob.pe/20411-contraer-matrimonio-civil?child=20641")]),
+"divorcio-rapido": (
+    "Ejemplo de San Isidro: si tu caso califica, en 5 días hábiles te avisan la audiencia (en un máximo de 15 días hábiles) y 5 días hábiles después sale la resolución de separación. Dos meses después recién puedes pedir el divorcio.",
+    "Si los documentos tienen observaciones, un funcionario te orienta para corregirlos.",
+    [("gob.pe: separación convencional (San Isidro)", "https://www.gob.pe/50558"), ("gob.pe: divorcio ulterior", "https://www.gob.pe/20688")]),
+"beca-18": (
+    "Convocatoria 2027: la lista de preseleccionados se publica el 23 de diciembre de 2026. La página del Pronabec que revisamos todavía no da la fecha de los resultados finales.",
+    "Esa página no explica qué hacer si observan tus documentos: revisa tu casilla electrónica del módulo de postulación (SIBEC) y las bases del concurso.",
+    [("Pronabec: cronograma de Beca 18", "https://www.pronabec.gob.pe/beca-18/")]),
+"licencia-conducir": (
+    "El examen de reglas dura como máximo 40 minutos (40 preguntas; apruebas con 35). La fuente oficial no indica cuántos días toma todo el trámite.",
+    "Tienes 2 intentos en el examen de reglas y 2 en el de manejo, y cada uno se programa. Si faltas a tu cita de manejo, pierdes ese intento.",
+    [_F_EXAM, ("gob.pe: examen de manejo", "https://www.gob.pe/140-obtener-primer-brevete-examen-practico-de-manejo")]),
+"revalidar-licencia": (
+    "Por internet, la emisión tarda entre 24 y 48 horas. En oficina, la entrega es en máximo 20 minutos (en provincias puede demorar un poco más).",
+    "Si tu revalidación pide examen de reglas, tienes 2 intentos. La ficha oficial no describe otras observaciones.",
+    [("gob.pe: revalidar brevete en Lima", "https://www.gob.pe/674-renovar-o-revalidar-la-licencia-de-conducir-brevete-revalidar-licencia-de-conducir-en-lima"), _F_EXAM]),
+"duplicado-licencia": (
+    "Pedido por internet, la emisión tarda como máximo 48 horas.",
+    "La ficha oficial no describe observaciones. Antes de enviar, revisa que tus datos coincidan con tu DNI y que la clase y categoría sean las correctas.",
+    [("gob.pe: duplicado de brevete en Lima", "https://www.gob.pe/670-duplicado-de-licencia-de-conducir-brevete-sacar-duplicado-en-lima")]),
+"revision-tecnica": (
+    "La revisión dura unos 15 a 20 minutos (depende de cuánta gente haya). Si apruebas, te entregan el certificado.",
+    "Si no apruebas, te dan un informe con las observaciones. Tienes entre 30 y 60 días para corregirlas y volver; con ese informe el vehículo no puede circular. Si no pasa una nueva inspección completa en 60 días, se declara no apto.",
+    [("gob.pe: certificado de inspección técnica", "https://www.gob.pe/402-revision-tecnica-vehicular-obtener-certificado-de-inspeccion-tecnica-vehicular")]),
+"transferencia-vehicular": (
+    "SUNARP tiene 7 días hábiles desde que ingresa el título para inscribirlo u observarlo. El título queda vigente 35 días hábiles.",
+    "Revisa el título en Síguelo. Se puede subsanar hasta el sexto día antes de que venza; si vence sin subsanar, se rechaza (tacha). Si no estás de acuerdo, puedes apelar ante el Tribunal Registral mientras siga vigente.",
+    [("El Peruano: plazos del registro (2025)", "https://busquedas.elperuano.pe/dispositivo/NL/2413733-1"),
+     ("SUNARP: Reglamento General de los Registros Públicos", "https://scr.sunarp.gob.pe/wp-content/uploads/2023/05/Resolucion-126-2012-SN.pdf")]),
+"copia-literal": (
+    "Muchas salen al momento. Para el pedido por internet, gob.pe indica un máximo de 3 días hábiles.",
+    "Si no estás de acuerdo con lo que decidió el registrador sobre tu certificado, tienes 15 días hábiles para apelar.",
+    [("gob.pe: certificado literal de partida", "https://www.gob.pe/360"),
+     ("SUNARP: Reglamento General de los Registros Públicos", "https://scr.sunarp.gob.pe/wp-content/uploads/2023/05/Resolucion-126-2012-SN.pdf")]),
+"licencia-edificacion": (
+    "Modalidad A: aprobación automática (el cargo de ingreso ya vale como licencia, una vez pagada). B: 15 días hábiles. C y D: 30 días hábiles.",
+    "Si el dictamen sale «no conforme», tienes 15 días hábiles para corregir. También puedes pedir reconsideración o apelar dentro de 15 días hábiles.",
+    [("Congreso: Ley 29090", "https://www3.congreso.gob.pe/Docs/DGP/DIDP/files/ley_29090.pdf"),
+     ("gob.pe: modalidad B (ejemplo)", "https://www.gob.pe/115641"), ("gob.pe: modalidad C (ejemplo)", "https://www.gob.pe/115642"),
+     ("Congreso: reglamento DS 029-2019-VIVIENDA", "https://www.congreso.gob.pe/Docs/DGP/DIDP/files/ds_029-2019-vivienda.pdf")]),
+"licencia-funcionamiento": (
+    "Riesgo bajo o medio: aprobación automática, con un máximo de 2 días hábiles para emitirla. Riesgo alto o muy alto: primero la inspección de seguridad (ITSE) y máximo 8 días hábiles; si no responden, se entiende aprobada.",
+    "La municipalidad fija el nivel de riesgo cuando presentas la solicitud. " + _RECURSO,
+    [("El Peruano: TUO de la Ley 28976", "https://busquedas.elperuano.pe/dispositivo/NL/1890266-2"), _F_LEY]),
+"carne-conadis": (
+    "Si lo pides por tu municipalidad (Omaped), gob.pe indica un máximo de 30 días hábiles. La ficha del pedido por internet al Conadis no indica plazo.",
+    "Si hay una observación, te avisan por el mismo medio (correo o teléfono). " + _RECURSO,
+    [("gob.pe: carné del Conadis por la municipalidad", "https://www.gob.pe/21229-obtener-carnet-de-inscripcion-al-conadis?child=22029"),
+     ("gob.pe: carné por internet", "https://www.gob.pe/465-obtener-el-carne-de-discapacidad-del-conadis"), _F_LEY]),
+"pension-contigo": (
+    "El programa evalúa tu expediente en 30 días hábiles.",
+    "Si hay una observación o si cumples los requisitos, te avisan al correo: responde lo que pidan. " + _RECURSO,
+    [("gob.pe: afiliarse al programa Contigo", "https://www.gob.pe/13922-afiliarme-como-beneficiario-del-programa-contigo"), _F_LEY]),
+"devolucion-impuestos": (
+    "Devolución de oficio: SUNAT la hace sola dentro de los 30 días hábiles siguientes al fin del cronograma de la declaración anual. Si la pides tú, la fuente que revisamos solo da plazo (hasta 45 días hábiles) para el Formulario 1649 sin declaración anual.",
+    "Si no estás de acuerdo con la devolución de oficio, presenta tu declaración anual y pide la diferencia. Si SUNAT resuelve tu solicitud y no estás de acuerdo, tienes 20 días hábiles para presentar una reclamación.",
+    [("gob.pe: devolución de oficio", "https://www.gob.pe/1203-devolucion-de-oficio-del-impuesto-a-la-renta-de-cuarta-y-quinta-categoria"),
+     ("SUNAT: devolución de impuestos", "https://personas.sunat.gob.pe/devoluciones/devolucion-impuestos"),
+     ("gob.pe: plazos para reclamar ante SUNAT", "https://www.gob.pe/8282-plazos-para-presentar-un-recurso-de-reclamacion-ante-la-sunat")]),
+"reclamo-indecopi": (
+    "La empresa debe responder tu reclamo del Libro de Reclamaciones en máximo 15 días hábiles, sin prórroga.",
+    "Si no responde o su respuesta no soluciona tu problema, presenta el reclamo en Indecopi; de ser el caso, puedes iniciar una denuncia o un arbitraje de consumo.",
+    [("Indecopi: preguntas sobre el Libro de Reclamaciones", "https://consumidor.gob.pe/wp-content/uploads/2020/07/Preguntas_Respuestas_LR_12.11.2025.pdf"),
+     ("gob.pe: reclamos en Indecopi", "https://www.gob.pe/532-presentar-reclamos-en-el-indecopi")]),
+"denuncia-perdida-documentos": (
+    "La copia certificada de la denuncia digital sale de inmediato, en PDF.",
+    "La ficha oficial no describe observaciones para la denuncia digital.",
+    [("gob.pe: Denuncia Policial Digital", "https://www.gob.pe/11155-denunciar-perdida-o-robo-de-documentos-denuncia-policial-digital")]),
+"multas-electorales": (
+    "Si pides dispensa o justificación de la multa, el JNE resuelve en 5 días hábiles.",
+    "Si la observan, tienes 2 días hábiles para corregirla o se archiva. Si la rechazan, puedes pedir reconsideración en 15 días hábiles y, si la vuelven a rechazar, apelar en otros 15.",
+    [("El Peruano: Reglamento de Justificación y Dispensa Electoral", "https://busquedas.elperuano.pe/dispositivo/NL/2383644-1")]),
+}
+
+assert set(PLAZOS) == PRINCIPALES, set(PLAZOS) ^ PRINCIPALES
+
+
+def _corregir():
+    """Datos anteriores que la fuente oficial vigente contradice."""
+    D = {d["slug"]: d for d in T}
+    ley = ("El Peruano: TUO de la Ley 28976", "https://busquedas.elperuano.pe/dispositivo/NL/1890266-2")
+    d = D["licencia-funcionamiento"]
+    d["pasos"][-1] = "Espera la licencia: el plazo depende del riesgo de tu local (ver «Cuánto demora»)."
+    d["links"][-1] = ["Ley 28976 (texto ordenado)", ley[1]]
+    d["src"] = [list(ley)]
+    d = D["transferencia-vehicular"]
+    d["pasos"][-1] = "La notaría pide la inscripción a SUNARP. Si no hay observaciones, el auto queda a tu nombre."
+    d = D["constancia-solteria"]
+    d["ojo"] = [x for x in d["ojo"] if not x.startswith("En persona suele")]
+    d["verif"] = "Costo y código según Caretas (febrero de 2026)."
+    d["src"] = d["src"][:1]
+    d = D["copia-literal"]
+    d["pasos"][-1] = "Si la partida tiene hasta 80 páginas, suele emitirse al momento. Descárgala en la web de la SUNARP o en Síguelo."
+    d = D["beca-18"]
+    d["ojo"][0] = "Convocatoria Beca 18-2027: 6000 becas. La inscripción cerró el 18 de octubre de 2026 y el examen fue el 22 de noviembre de 2026."
+
+_corregir()
+
 def page(d):
     url = SITE + d["slug"] + ".html"
     g = grp(d); s = SEC[g]; surl = SITE + s["slug"] + ".html"
@@ -1177,7 +1330,21 @@ def page(d):
     main, *rest = d["links"]
     links = boton(*main) + "".join(boton(n, u, True) for n, u in rest)
     ojo = "".join(f"<li>{e(x)}</li>" for x in d["ojo"])
-    src = " · ".join(f'<a href="{e(u)}" target="_blank" rel="noopener">{e(n)}</a>' for n, u in d["src"])
+    plazos, fuentes = "", list(d["src"])
+    if d["slug"] in PLAZOS:
+        demora, observan, extra = PLAZOS[d["slug"]]
+        plazos = (f'''<section class="card">
+<h2>Cuánto demora</h2>
+<p>{e(demora)}</p>
+<h2>Si te observan o te lo niegan</h2>
+<p>{e(observan)}</p>
+<p class="rev">Plazos revisados el {REV_PLAZOS} en las fuentes del final.</p>
+</section>
+
+''')
+        ya = {u for _, u in fuentes}
+        fuentes += [f for f in extra if f[1] not in ya]
+    src = " · ".join(f'<a href="{e(u)}" target="_blank" rel="noopener">{e(n)}</a>' for n, u in fuentes)
     verif = d.get("verif", "")
     otros = [x for x in T if grp(x) == g and x is not d]
     mas = "".join(f'<li><a href="{x["slug"]}.html"><span aria-hidden="true">{x["icon"]}</span> {e(x["t"])}</a></li>' for x in otros)
@@ -1187,7 +1354,7 @@ def page(d):
     desc = f'{d["t"]} paso a paso, explicado con palabras sencillas: requisitos, costo y enlace oficial ({d["ent"]}).'
     ld = {"@context": "https://schema.org", "@graph": [crumbs((g, surl), (d["t"], url)),
           {"@type": "Article", "headline": d["t"], "description": desc, "inLanguage": "es-PE",
-           "dateModified": d.get("mod", "2026-11-10"), "mainEntityOfPage": url, "image": BASE + "og-imagen.png",
+           "dateModified": "2026-12-22" if d["slug"] in PLAZOS else d.get("mod", "2026-11-10"), "mainEntityOfPage": url, "image": BASE + "og-imagen.png",
            "author": ORG, "publisher": ORG}]}
     body = barra(g) + f'''<nav class="miga" aria-label="Estás aquí"><a href="./">Trámites</a> <span aria-hidden="true">›</span> <a href="{s["slug"]}.html">{e(g)}</a></nav>
 <article>
@@ -1212,7 +1379,7 @@ def page(d):
 <div class="botones">{links}</div>
 </section>
 
-<section class="card ojo">
+{plazos}<section class="card ojo">
 <h2>Ten en cuenta</h2>
 <ul>{ojo}</ul>
 </section>
