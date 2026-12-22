@@ -32,4 +32,8 @@ jobs:
           git config user.name "robot-quehagohoy"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add quehagohoy/eventos.json quehagohoy/geocache.json
-          git diff --cached --quiet || (git commit -m "Robot: actualizar eventos de ¿Qué hago hoy?" && git push)
+          git diff --cached --quiet && exit 0
+          git commit -m "Robot: actualizar eventos de ¿Qué hago hoy?"
+          # Otros robots pueden guardar mientras este busca eventos (tarda ~7 min): traer sus cambios y reintentar
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
+          exit 1
