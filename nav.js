@@ -9,7 +9,7 @@
     { href: 'transcriptor/', texto: 'Transcriptor' },
     { href: 'tramites/', texto: 'Trámites' },
     { href: 'quehagohoy/', texto: '¿Qué hago hoy?' },
-    { href: 'youtube/', texto: 'YouTube a texto' },
+    // 'youtube/' oculta mientras AdSense revisa el sitio (la página sigue funcionando con su enlace).
     { href: 'inflacion/', texto: 'Inflación' },
     { href: 'sueldo/', texto: 'Sueldo' },
     { href: 'prestamos/', texto: 'Préstamos' },
