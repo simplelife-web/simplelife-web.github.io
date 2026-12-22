@@ -72,6 +72,13 @@ def contexto():
         D["fuentes"]["tc"] = ("BCRP, serie %s: %s" % (tc["codigo"], tc["nombre"]),
                               "https://estadisticas.bcrp.gob.pe/estadisticas/series/mensuales/resultados/%s/html" % tc["codigo"])
         D["revisado"].append(peru.get("revisado", ""))
+    mundo = leer("precios/mundo.json")
+    if mundo:
+        for pr in mundo["productos"]:
+            D["series"]["mundo:" + pr["id"]] = {"x0": pr["desde"], "v": pr["valores"], "nombre": pr["nombre"],
+                                                "unidad": pr["unidad"], "peru": pr.get("peru", "")}
+        D["fuentes"]["mundo"] = ("%s (publicado: %s)" % (mundo["fuente"], mundo.get("publicado", "")), mundo["enlace"])
+        D["revisado"].append(mundo.get("revisado", ""))
     cif = leer("glosario/cifras.json")
     if cif:
         D["cifras"] = cif.get("cifras", {})
