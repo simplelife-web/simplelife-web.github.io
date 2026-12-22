@@ -278,15 +278,29 @@ def _palabras(x):
     return 0
 
 
-MIN_PALABRAS = 120
+# Solo las fichas principales se ofrecen a Google. Las demás siguen en el sitio y en el buscador del
+# glosario, pero con noindex y fuera del sitemap, para que el índice no se llene de páginas cortas
+# y parecidas (AdSense rechazó el sitio por «contenido de bajo valor»). Para volver a ofrecer una,
+# agregar su slug a PRINCIPALES.
+MIN_PALABRAS = 180  # palabras propias que necesita una ficha con fórmula para ofrecerse sola
+
+PRINCIPALES = set("""
+inflacion ipc pbi tipo-de-cambio tasa-de-referencia tasa-de-interes tea tcea trea interes-compuesto
+uit cts gratificacion remuneracion-minima-vital afp-y-onp impuesto-a-la-renta
+rentas-de-cuarta-y-quinta-categoria igv ruc nuevo-rus detracciones itf central-de-riesgos ahorro
+fondo-de-emergencia presupuesto-personal pago-minimo seguro-de-desgravamen canon riesgo-pais
+reservas-internacionales bcrp sbs deficit-fiscal balanza-comercial informalidad pea
+tasa-de-desempleo pobreza-monetaria politica-monetaria fondo-mutuo deposito-a-plazo
+credito-hipotecario
+""".split())
 
 
 def es_breve(t):
-    """Fichas cortas sin fórmula: siguen en el sitio y en el buscador del glosario, pero no se
-    ofrecen a Google (noindex, fuera del sitemap) para no llenar el índice de páginas delgadas.
-    Si una ficha se amplía y pasa de MIN_PALABRAS, vuelve sola al sitemap."""
-    if t.get("formula"):
+    """True si la ficha lleva noindex: no es principal ni es una ficha larga con fórmula."""
+    if t["slug"] in PRINCIPALES:
         return False
+    if not t.get("formula"):
+        return True
     n = sum(_palabras(t.get(k, [])) for k in ("corto", "simple", "ejemplo", "ojo"))
     n += sum(_palabras(x) for _, x in VARIANTES.get(t["slug"], []))
     return n < MIN_PALABRAS
@@ -499,12 +513,14 @@ def main():
     with open(ruta, encoding="utf-8") as fh:
         lineas = [l for l in fh.read().splitlines() if "/glosario/" not in l]
     fin = lineas.index("</urlset>")
+    faltan = PRINCIPALES - {t["slug"] for t in TERMINOS}
+    assert not faltan, "slugs que no existen: %s" % faltan
     nuevas = ["  <url><loc>%s</loc><lastmod>%s</lastmod></url>" % (BASE, REVISADO_ISO)]
     nuevas += ["  <url><loc>%s%s.html</loc><lastmod>%s</lastmod></url>" % (BASE, t["slug"], REVISADO_ISO) for t in TERMINOS if not es_breve(t)]
     lineas[fin:fin] = nuevas
     with open(ruta, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lineas) + "\n")
-    print("Listo: %d términos, %d fórmulas, %d fichas breves con noindex." % (
+    print("Listo: %d términos, %d fórmulas, %d fichas con noindex." % (
         len(TERMINOS), len(PEDIDOS), sum(1 for t in TERMINOS if es_breve(t))))
 
 

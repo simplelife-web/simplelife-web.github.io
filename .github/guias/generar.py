@@ -177,6 +177,7 @@ def pagina_guia(g, D, previa, siguiente):
     p.append('<h1><span aria-hidden="true">%s</span> %s</h1>\n' % (g["emoji"], html.escape(g["titulo"])))
     p.append('<p class="fecha">Publicada el <time datetime="%s">%s</time> · Datos revisados el <time datetime="%s">%s</time> · Lectura de %d minutos</p>\n' % (
         g["publicar"], fecha_larga(g["publicar"]), D["revisado"], fecha_larga(D["revisado"]), g["minutos"]))
+    p.append('<p class="fecha">Por <a href="../acerca.html" rel="author">Jhonel</a>, estudiante de Economía de la USIL</p>\n')
     p.append('<p class="lead"><strong>En corto:</strong> %s</p>\n' % cuerpo["corto"])
     for i, sec in enumerate(cuerpo["secciones"]):
         p.append(sec + "\n")
