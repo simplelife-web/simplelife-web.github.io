@@ -173,10 +173,10 @@ body:has(#lista) main > p, body:has(#lista) main > h1, body:has(#lista) .buscar 
 .card li { margin: 8px 0; }
 
 /* Gráficos: colores por función (validados para daltonismo), con versión clara y oscura */
-.grafico { --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --g-rejilla: #e4e1d8; --g-eje: #6b6962; --g-banda: rgba(31, 111, 92, .13); --g-banda-t: #1f6f5c;
+.grafico { --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #8a5cc7; --g-rejilla: #e4e1d8; --g-eje: #6b6962; --g-banda: rgba(31, 111, 92, .13); --g-banda-t: #1f6f5c;
   margin: 18px 0 14px; padding: 0; }
 @media (prefers-color-scheme: dark) {
-  .grafico { --s1: #3987e5; --s2: #d95926; --s3: #199e70; --g-rejilla: #34352f; --g-eje: #a3a19a; --g-banda: rgba(79, 181, 150, .16); --g-banda-t: #7fd1b6; }
+  .grafico { --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #a77fe0; --g-rejilla: #34352f; --g-eje: #a3a19a; --g-banda: rgba(79, 181, 150, .16); --g-banda-t: #7fd1b6; }
 }
 .grafico figcaption { font-weight: 700; margin: 0 0 8px; line-height: 1.35; }
 .g-ancho, .g-angosto { position: relative; }
@@ -190,9 +190,9 @@ body:has(#lista) main > p, body:has(#lista) main > h1, body:has(#lista) .buscar 
 .g-banda { fill: var(--g-banda); }
 .graf text.g-banda-t { fill: var(--g-banda-t); font-weight: 600; }
 .g-linea { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.g-linea.s1 { stroke: var(--s1); } .g-linea.s2 { stroke: var(--s2); } .g-linea.s3 { stroke: var(--s3); }
+.g-linea.s1 { stroke: var(--s1); } .g-linea.s2 { stroke: var(--s2); } .g-linea.s3 { stroke: var(--s3); } .g-linea.s4 { stroke: var(--s4); }
 .g-punto { stroke: var(--card); stroke-width: 2; }
-.g-punto.s1 { fill: var(--s1); } .g-punto.s2 { fill: var(--s2); } .g-punto.s3 { fill: var(--s3); }
+.g-punto.s1 { fill: var(--s1); } .g-punto.s2 { fill: var(--s2); } .g-punto.s3 { fill: var(--s3); } .g-punto.s4 { fill: var(--s4); }
 .g-toque { fill: transparent; cursor: crosshair; }
 .g-cursor { stroke: var(--g-eje); stroke-width: 1; stroke-dasharray: 3 3; pointer-events: none; }
 .g-cursor-p { stroke: var(--card); stroke-width: 2; pointer-events: none; }
@@ -203,7 +203,7 @@ body:has(#lista) main > p, body:has(#lista) main > h1, body:has(#lista) .buscar 
 .g-leyenda { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 0 !important; margin: 0 0 6px; font-size: .88rem; color: var(--muted); }
 .g-leyenda li { display: flex; align-items: center; gap: 6px; margin: 0; }
 .g-clave { display: inline-block; width: 16px; height: 3px; border-radius: 2px; }
-.g-clave.s1, .g-tip .s1 { background: var(--s1); } .g-clave.s2, .g-tip .s2 { background: var(--s2); } .g-clave.s3, .g-tip .s3 { background: var(--s3); }
+.g-clave.s1, .g-tip .s1 { background: var(--s1); } .g-clave.s2, .g-tip .s2 { background: var(--s2); } .g-clave.s3, .g-tip .s3 { background: var(--s3); } .g-clave.s4, .g-tip .s4 { background: var(--s4); }
 .g-nota { font-size: .84rem; color: var(--muted); margin: 6px 0 0 !important; }
 .g-datos { margin-top: 8px; font-size: .9rem; }
 .g-datos summary { cursor: pointer; color: var(--accent); font-weight: 600; padding: 6px 0; }
