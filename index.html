@@ -145,10 +145,38 @@
   @media (max-width: 560px) { h1 { font-size: 1.6rem; } .brand span { font-size: 1.5rem; } .brand img { width: 44px; height: 44px; } }
   @media (prefers-reduced-motion: reduce) { .tool, .icon svg { transition: none; } a.tool:hover, a.tool:hover .icon svg { transform: none; } }
 
+  /* Color: encabezado en un panel, cada herramienta teñida de su color */
+  h1 { font-size: 2.4rem; }
+  .resalta { background: linear-gradient(90deg, #0f9d70, #2f7ad0 55%, #9156cc); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero { padding: 26px 28px; border-radius: 30px; border: 1px solid rgba(15,122,90,.16);
+    background: linear-gradient(125deg, #dcf5e8 0%, #e2effc 52%, #efe6fb 100%); box-shadow: 0 18px 40px -26px rgba(40,70,140,.5); }
+  .perks { border: 0; border-radius: 24px; background: rgba(255,255,255,.82); }
+  .tool { border-radius: 26px; border: 1px solid color-mix(in srgb, var(--t) 28%, transparent);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--t) 15%, var(--card)), var(--card) 75%);
+    box-shadow: 0 14px 30px -22px color-mix(in srgb, var(--t) 80%, transparent); }
+  a.tool:hover, a.tool:focus-visible { transform: translateY(-5px); border-color: var(--t);
+    box-shadow: 0 18px 34px -18px color-mix(in srgb, var(--t) 70%, transparent); }
+  .icon { border-radius: 20px; }
+  .go { align-self: flex-start; padding: 8px 18px; border-radius: 99px; background: var(--t); color: #fff; }
+  .t1 { --t: #0f7a5a; } .t2 { --t: #a85200; } .t3 { --t: #c02b6a; } .t4 { --t: #0b7285; } .t5 { --t: #1c64c8; }
+  .t6 { --t: #6b46c1; } .t7 { --t: #b52f55; } .t8 { --t: #8f5d00; } .t9 { --t: #4453c4; } .t10 { --t: #7c3aad; } .t11 { --t: #c4323c; }
+  .soon { border: 2px dashed #9fbfe8; border-radius: 26px; background: linear-gradient(120deg, rgba(220,245,232,.7), rgba(239,230,251,.7)); }
+  .about { border-radius: 28px; border-top: 6px solid var(--accent); }
+  @media (prefers-color-scheme: dark) {
+    .resalta { background-image: linear-gradient(90deg, #4fd1a5, #7fb8ff 55%, #d09ef2); }
+    .hero { background: linear-gradient(125deg, #16302a 0%, #19253a 52%, #271f39 100%); border-color: rgba(255,255,255,.08); }
+    .perks { background: rgba(29,31,39,.82); }
+    .go { color: #111218; }
+    .t1 { --t: #4fd1a5; } .t2 { --t: #f4a861; } .t3 { --t: #f791bd; } .t4 { --t: #55c9df; } .t5 { --t: #85b4ff; }
+    .t6 { --t: #b9a0fb; } .t7 { --t: #f894ac; } .t8 { --t: #eabd58; } .t9 { --t: #a0abff; } .t10 { --t: #d09ef2; } .t11 { --t: #ff9097; }
+    .soon { border-color: #3d5270; background: linear-gradient(120deg, rgba(22,48,42,.7), rgba(39,31,57,.7)); }
+  }
+  @media (max-width: 560px) { h1 { font-size: 1.75rem; } .hero { padding: 18px 16px; border-radius: 24px; } }
+
   /* Frase célebre: tarjeta pequeña entre el encabezado y las herramientas */
   .frase { position: relative; display: flex; gap: 16px; align-items: center; margin: 0 0 22px;
     padding: 14px 18px; background: var(--card); border: 1px solid var(--line);
-    border-left: 5px solid var(--accent); border-radius: 16px; animation: frase-in .5s ease-out; }
+    border-left: 6px solid #e8762c; border-radius: 22px; box-shadow: 0 12px 28px -20px rgba(180,90,20,.6); animation: frase-in .5s ease-out; }
   .frase[hidden] { display: none; }
   @keyframes frase-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   .frase-foto { flex: 0 0 64px; width: 64px; height: 64px; border-radius: 50%; overflow: hidden;
@@ -174,7 +202,7 @@
   <header class="hero">
     <div class="hero-text">
       <a class="brand" href="./"><img src="logo.svg" alt="" width="64" height="64"><span>Simple<b>life</b></span></a>
-      <h1>Herramientas gratuitas para hacer la vida más simple</h1>
+      <h1>Herramientas gratuitas para hacer la vida <span class="resalta">más simple</span></h1>
       <p class="lead">Elige una herramienta. Todas son gratis, no piden registrarte y están hechas para que cualquier persona las use sin complicarse.</p>
     </div>
     <ul class="perks" aria-label="Por qué usar Simplelife">
@@ -449,6 +477,7 @@
   <section class="about">
     <h2>Novedades</h2>
     <ul class="novedades">
+      <li><time datetime="2026-12-26">26 de diciembre de 2026</time>: nuevo diseño del sitio, con un color para cada sección.</li>
       <li><time datetime="2026-12-26">26 de diciembre de 2026</time>: nueva sección <a href="noticias/">Noticias de economía</a>, del Perú y del mundo.</li>
       <li><time datetime="2026-12-26">26 de diciembre de 2026</time>: nuevo ayudante «¿Te ayudo?» en todas las páginas: pregúntale por un trámite, una palabra de economía o cómo usar una herramienta.</li>
       <li><time datetime="2026-12-22">22 de diciembre de 2026</time>: nueva guía en <a href="guias/">Economía peruana en simple</a>: <a href="guias/tu-ahorro-le-gana-a-la-inflacion.html">¿Tu ahorro le gana a la inflación? La tasa real de los depósitos en soles</a>.</li>
