@@ -217,6 +217,16 @@ async function leerRSS(f) {
   return null;
 }
 
+// ---------- contenido para adultos ----------
+// No se publican eventos con títulos para adultos (AdSense los puede rechazar).
+// Se compara sin tildes. "+18" solo es un límite de edad (muchos conciertos), así que no cuenta.
+const RE_ADULTO = /\b(porn\w*|xxx|striptease|strippers?|swingers?|sex ?shop|kamasutra|orgasm\w*)\b/;
+const RE_ADULTO_TITULO = /\b(sexo|erotic\w*)\b/; // estas solo en el título
+const paraAdultos = (e) => {
+  const titulo = sinTildes(e.titulo);
+  return RE_ADULTO.test(titulo) || RE_ADULTO_TITULO.test(titulo) || RE_ADULTO.test(sinTildes(e.resumen));
+};
+
 // ---------- ticketeras con datos abiertos (sitemap + schema.org Event) ----------
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 const sinTildes = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -328,6 +338,7 @@ const vistos = new Set();
 const eventos = todos
   .filter((e) => { const k = e.url; if (vistos.has(k)) return false; vistos.add(k); return true; })
   .filter((e) => (e.fechaFin || e.fecha || HOY_ISO) >= HOY_ISO)
+  .filter((e) => !paraAdultos(e))
   .sort((a, b) => (a.fecha || a.publicado || "9").localeCompare(b.fecha || b.publicado || "9"))
   .slice(0, 700);
 
