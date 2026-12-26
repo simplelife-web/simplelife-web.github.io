@@ -57,18 +57,32 @@ TEMAS = [  # el primero que coincide gana
     ("deportes", r"\b(futbol|seleccion peruana|mundial de clubes|liga [a-z0-9]+|champions|tenis|voley|olimpic\w*|alianza lima|universitario de deportes|sporting cristal|real madrid|barcelona fc|messi|formula 1|nba|boxeo|gol(es)?)\b"),
     ("economia", r"\b(economi\w*|inflacion|dolar|euro|pbi|pib|bcr\w*|banco central|reserva federal|fed|mercados?|bolsas?|acciones|inversion\w*|export\w*|import\w*|arancel\w*|impuesto\w*|sunat|sueldo|salario\w*|empleo|desempleo|pobreza|deuda|fmi|banco mundial|cepal|petroleo|cobre|oro|precios?|comercio|empresas?|afp|credito\w*|tasa de interes)\b"),
     ("salud", r"\b(salud|hospital\w*|vacuna\w*|virus|dengue|covid|gripe|cancer|medic\w*|enfermedad\w*|oms|epidemi\w*|brote)\b"),
-    ("ambiente", r"\b(clima\w*|ambient\w*|sismo|temblor|terremoto|lluvias?|inundacion\w*|huracan|incendio\w* forestal\w*|sequia|amazonia|glaciar\w*|contaminacion|biodiversidad|volcan)\b"),
+    ("ambiente", r"\b(clima\w*|ambient\w*|sismos?|temblor(es)?|terremotos?|aludes?|huaicos?|volcan\w*|lluvias?|inundacion\w*|huracan(es)?|incendio\w* forestal\w*|sequia|amazonia|glaciar\w*|contaminacion|biodiversidad|volcan)\b"),
     ("tecnologia", r"\b(tecnolog\w*|inteligencia artificial|ia|cientific\w*|ciencia|nasa|espacial|satelite|google|apple|microsoft|meta|openai|internet|robot\w*|ciberataque\w*|celular\w*)\b"),
     ("cultura", r"\b(cine|pelicula\w*|serie|musica|concierto\w*|cantante|artista\w*|libro\w*|museo\w*|festival|premio nobel|netflix|actor|actriz)\b"),
-    ("politica", r"\b(gobierno|president\w*|elecci\w*|congreso|parlamento|ministr\w*|guerra|ataque\w*|bombarde\w*|militar\w*|protesta\w*|tribunal|justicia|fiscal\w*|juez|onu|otan|ue|diploma\w*|migra\w*|refugiad\w*|derechos humanos|trump|putin|ucrania|gaza|israel|rusia|china)\b"),
+    ("politica", r"\b(gobierno|president\w*|elecci\w*|congreso|parlamento|ministr\w*|guerra|ataque\w*|bombarde\w*|militar\w*|misil(es)?|protesta\w*|tribunal|justicia|fiscal\w*|juez|onu|otan|ue|diploma\w*|migra\w*|refugiad\w*|derechos humanos|trump|putin|ucrania|gaza|israel|rusia|china)\b"),
 ]
+
+
+# La sección del medio (en la dirección de la noticia) manda sobre las palabras del titular
+TEMAS_POR_DIRECCION = [
+    ("deportes", r"/(futbol|deportes?|deporte-total|voley|tenis|polideportivo)/"),
+    ("tecnologia", r"/(tecnologia|ciencia|tecnologia-ciencia)/"),
+    ("cultura", r"/(cine|luces|musica|entretenimiento|cultura|tv|famosos|eldominical)/"),
+    ("economia", r"/(economia|negocios|finanzas-personales|mercados)/"),
+    ("politica", r"/(politica)/"),
+]
+INTERNACIONAL_POR_DIRECCION = r"/(mundo|internacional|ligas-internacionales|futbol-mundial)/"
 
 
 def sin_tildes(texto):
     return "".join(c for c in unicodedata.normalize("NFD", texto.lower()) if unicodedata.category(c) != "Mn")
 
 
-def tema_de(texto):
+def tema_de(texto, url=""):
+    for tema, patron in TEMAS_POR_DIRECCION:
+        if re.search(patron, url):
+            return tema
     limpio = sin_tildes(texto)
     for tema, patron in TEMAS:
         if re.search(patron, limpio):
@@ -79,9 +93,9 @@ def tema_de(texto):
 def ambito_de(partida, url, texto):
     """«nac» (Perú) o «int» (internacional)."""
     limpio = sin_tildes(texto)
-    if partida == "int":
+    if partida == "int":  # en un medio de fuera, solo es nacional si el titular habla del Perú
         return "nac" if re.search(r"\b(peru|peruan\w*)\b", limpio) else "int"
-    if re.search(r"/(mundo|internacional)/", url):
+    if re.search(INTERNACIONAL_POR_DIRECCION, url):
         return "int"
     if re.search(EXTRANJERO, limpio) and not re.search(PERU, limpio):
         return "int"
@@ -133,7 +147,7 @@ def breve_de(texto, titular):
 def leer_rss(contenido, fuente, nombre, partida, tema):
     salida = []
     for item in ET.fromstring(contenido.lstrip()).iter("item"):
-        titular = limpiar(item.findtext("title"))
+        titular = limpiar(item.findtext("title")).lstrip("◉●•▶► ")
         url = (item.findtext("link") or "").strip()
         guia = (item.findtext("guid") or "").strip()
         if fuente == "onu" and guia.startswith("https://news.un.org/"):
@@ -149,7 +163,8 @@ def leer_rss(contenido, fuente, nombre, partida, tema):
         breve = breve_de(item.findtext("description"), titular)
         texto = titular + " " + breve
         n = {"f": fuente, "m": nombre, "t": titular, "u": url, "d": iso(fecha),
-             "c": tema or tema_de(texto), "g": ambito_de(partida, url, texto)}
+             "c": tema or tema_de(texto, url),
+             "g": ambito_de(partida, url, titular if partida == "int" else texto)}
         if breve:
             n["r"] = breve
         salida.append(n)
