@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Noticias del mundo | Simplelife</title>
+<title>Noticias de economía | Simplelife</title>
 <link rel="icon" href="../logo.svg" type="image/svg+xml">
-<meta name="description" content="Noticias nacionales del Perú e internacionales en un solo lugar: titular, breve y enlace a cada medio. Se actualizan solas.">
+<meta name="description" content="Noticias de economía del Perú y del mundo: titular, breve y enlace a cada medio. Se actualizan solas.">
 <!-- Son titulares de otros medios: no se pide a Google que indexe esta página y no lleva publicidad. -->
 <meta name="robots" content="noindex, follow">
 <link rel="canonical" href="https://simplelife-web.github.io/noticias/">
 <meta property="og:image" content="https://simplelife-web.github.io/og-imagen.png">
-<meta property="og:title" content="Noticias del mundo | Simplelife">
-<meta property="og:description" content="Noticias nacionales e internacionales, con enlace a cada medio.">
+<meta property="og:title" content="Noticias de economía | Simplelife">
+<meta property="og:description" content="Noticias de economía del Perú y del mundo, con enlace a cada medio.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://simplelife-web.github.io/noticias/">
 <meta property="og:locale" content="es_PE">
@@ -36,11 +36,6 @@
   .ambitos button { font: inherit; font-weight: 600; min-height: 46px; border: 0; border-radius: 11px; background: transparent; color: var(--muted); cursor: pointer; }
   .ambitos button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
   .ambitos small { font-weight: 400; opacity: .85; }
-  .filtros { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
-  .filtros button { font: inherit; font-size: .93rem; padding: 7px 13px; min-height: 40px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; }
-  .filtros button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
-  .repetidos { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin: 14px 0 0; font-size: .9rem; color: var(--muted); }
-  .repetidos button { font: inherit; border: 0; background: var(--soft); color: var(--accent); border-radius: 8px; padding: 5px 10px; min-height: 34px; cursor: pointer; }
   .lista { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
   .lista li { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; min-width: 0; }
   .lista .meta { font-size: .82rem; color: var(--muted); margin: 0 0 4px; }
@@ -56,34 +51,31 @@
   .fuentes h2 { font-size: 1.15rem; margin: 0 0 8px; }
   .fuentes li { margin: 5px 0; }
   footer { color: var(--muted); font-size: .9rem; padding-bottom: 30px; }
-  @media (max-width: 560px) { h1 { font-size: 1.55rem; } .lista { grid-template-columns: 1fr; } .ambitos small { display: block; font-size: .78rem; }
-    .filtros { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .filtros button { white-space: nowrap; flex: 0 0 auto; } }
+  @media (max-width: 560px) { h1 { font-size: 1.55rem; } .lista { grid-template-columns: 1fr; } .ambitos small { display: block; font-size: .78rem; } }
 </style>
 </head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
 <script src="../nav.js"></script>
 <main id="contenido">
-  <h1>Noticias del mundo</h1>
-  <p class="lead">Lo que están publicando varios medios, en un solo lugar: el titular, una breve y el enlace para leer la noticia completa donde salió.</p>
+  <h1>Noticias de economía</h1>
+  <p class="lead">Lo que publican varios medios sobre la economía del Perú y del mundo: el titular, una breve y el enlace para leer la noticia completa.</p>
   <p class="estado" id="estado" role="status">Cargando las noticias…</p>
   <noscript><p>Para ver las noticias, activa JavaScript en tu navegador.</p></noscript>
 
   <div class="ambitos" id="ambitos" role="group" aria-label="Nacionales o internacionales"></div>
-  <input class="buscar" id="buscar" type="search" placeholder="Buscar: dólar, sismo, elecciones…" aria-label="Buscar en los titulares">
-  <div class="filtros" id="temas" role="group" aria-label="Tema"></div>
-  <div class="repetidos" id="repetidos" hidden></div>
+  <input class="buscar" id="buscar" type="search" placeholder="Buscar: dólar, inflación, empleo…" aria-label="Buscar en los titulares">
   <ul class="lista" id="lista"></ul>
   <button class="mas" id="mas" type="button" hidden>Ver más noticias</button>
 
   <section class="fuentes">
     <h2>De dónde salen</h2>
     <ul>
-      <li><b>Nacionales:</b> <a href="https://andina.pe/" rel="noopener" target="_blank">Agencia Andina</a>, <a href="https://rpp.pe/" rel="noopener" target="_blank">RPP</a>, <a href="https://elcomercio.pe/" rel="noopener" target="_blank">El Comercio</a> y <a href="https://gestion.pe/" rel="noopener" target="_blank">Gestión</a>.</li>
-      <li><b>Internacionales:</b> <a href="https://news.un.org/es/" rel="noopener" target="_blank">Noticias ONU</a>, <a href="https://es.euronews.com/" rel="noopener" target="_blank">Euronews</a>, <a href="https://es.globalvoices.org/" rel="noopener" target="_blank">Global Voices en Español</a> (licencia <a href="https://creativecommons.org/licenses/by/3.0/deed.es" rel="noopener license" target="_blank">CC BY 3.0</a>) y las secciones internacionales de los medios peruanos.</li>
+      <li><b>Nacionales:</b> <a href="https://gestion.pe/" rel="noopener" target="_blank">Gestión</a>, <a href="https://elcomercio.pe/" rel="noopener" target="_blank">El Comercio</a>, <a href="https://andina.pe/" rel="noopener" target="_blank">Agencia Andina</a> y <a href="https://rpp.pe/" rel="noopener" target="_blank">RPP</a>.</li>
+      <li><b>Internacionales:</b> <a href="https://es.euronews.com/" rel="noopener" target="_blank">Euronews</a>, <a href="https://news.un.org/es/" rel="noopener" target="_blank">Noticias ONU</a>, <a href="https://es.globalvoices.org/" rel="noopener" target="_blank">Global Voices en Español</a> (licencia <a href="https://creativecommons.org/licenses/by/3.0/deed.es" rel="noopener license" target="_blank">CC BY 3.0</a>) y las secciones internacionales de los medios peruanos.</li>
     </ul>
     <p>La breve que ves entre comillas no la escribimos nosotros: es el comienzo del adelanto que cada medio publica en su canal de noticias. La noticia completa, sus fotos y sus derechos son del medio, y se lee en su página.</p>
-    <p>Simplelife no escribe ni comprueba estas noticias: solo las junta y las ordena de forma automática, así que alguna puede quedar en el grupo o tema equivocado. Se actualizan cada 3 horas, aproximadamente.</p>
+    <p>Simplelife no escribe ni comprueba estas noticias: solo las junta y las ordena de forma automática, así que alguna puede quedar en el grupo equivocado o no ser de economía. Se actualizan cada 3 horas, aproximadamente.</p>
     <p>¿Eres de un medio y no quieres aparecer? <a href="../contacto.html">Escríbenos</a> y lo quitamos.</p>
   </section>
 </main>
@@ -93,11 +85,8 @@
 <script>
 (function () {
   var AMBITOS = [["nac", "Nacionales", "Perú"], ["int", "Internacionales", "el mundo"]];
-  var TEMAS = [["todo", "Todo"], ["economia", "Economía"], ["politica", "Política"],
-    ["tecnologia", "Ciencia y tecnología"], ["salud", "Salud"], ["ambiente", "Ambiente"], ["deportes", "Deportes"], ["cultura", "Cultura"]];
-  var VACIAS = "sobre entre desde hasta contra tras como para pero este esta estos estas unos unas sus del las los que con por una dia dias hoy ayer año años nuevo nueva mas sin segun ante cada todo todos asi donde cuando quien cual fue son ser han hay sera puede tiene dice otra otro tambien despues antes primer primera video fotos vivo noticias mundo diciembre enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre lunes martes miercoles jueves viernes sabado domingo quienes porque estan estar sido gran muy peru peruano peruana".split(" ");
   var POR_PAGINA = 40;
-  var todas = [], ambito = location.hash === "#internacionales" ? "int" : "nac", tema = "todo", cuantas = POR_PAGINA;
+  var todas = [], ambito = location.hash === "#internacionales" ? "int" : "nac", cuantas = POR_PAGINA;
   var $ = function (id) { return document.getElementById(id); };
   function sinTildes(s) { return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u0302\u0304-\u036f]/g, "").normalize("NFC"); }
   function crear(etiqueta, texto, clase) { var e = document.createElement(etiqueta); if (texto) e.textContent = texto; if (clase) e.className = clase; return e; }
@@ -110,7 +99,7 @@
   function filtradas() {
     var q = sinTildes($("buscar").value.trim());
     return todas.filter(function (n) {
-      if (n.g !== ambito || (tema !== "todo" && n.c !== tema)) return false;
+      if (n.g !== ambito) return false;
       return !q || n.busca.indexOf(q) >= 0;
     });
   }
@@ -129,7 +118,7 @@
       ul.appendChild(li);
     });
     $("mas").hidden = lista.length <= cuantas;
-    if (!lista.length && todas.length) ul.appendChild(crear("li", "No hay noticias con eso ahora. Prueba otra palabra, el tema «Todo» o la otra pestaña."));
+    if (!lista.length && todas.length) ul.appendChild(crear("li", "No hay noticias con eso ahora. Prueba otra palabra o la otra pestaña."));
   }
   function botonesAmbito() {
     AMBITOS.forEach(function (x) {
@@ -139,55 +128,21 @@
         ambito = x[0]; cuantas = POR_PAGINA;
         Array.prototype.forEach.call($("ambitos").children, function (o) { o.setAttribute("aria-pressed", o === b); });
         history.replaceState(null, "", ambito === "int" ? "#internacionales" : "#nacionales");
-        repetidas(); pintar();
+        pintar();
       });
       $("ambitos").appendChild(b);
     });
   }
-  function botonesTema() {
-    TEMAS.forEach(function (t) {
-      var b = crear("button", t[1]); b.type = "button"; b.setAttribute("aria-pressed", t[0] === tema);
-      b.addEventListener("click", function () {
-        tema = t[0]; cuantas = POR_PAGINA;
-        Array.prototype.forEach.call($("temas").children, function (o) { o.setAttribute("aria-pressed", o === b); });
-        pintar();
-      });
-      $("temas").appendChild(b);
-    });
-  }
-  // Las palabras que más se repiten en los titulares de las últimas 24 horas
-  function repetidas() {
-    var conteo = {}, forma = {}, caja = $("repetidos");
-    caja.textContent = ""; caja.hidden = true;
-    todas.forEach(function (n) {
-      if (n.g !== ambito || Date.now() - new Date(n.d).getTime() > 864e5) return;
-      var vistas = {};
-      (n.t.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{4,}/g) || []).forEach(function (p) {
-        var k = sinTildes(p);
-        if (vistas[k] || VACIAS.indexOf(k) >= 0) return;
-        vistas[k] = true; conteo[k] = (conteo[k] || 0) + 1;
-        if (!forma[k] || p.charAt(0) === p.charAt(0).toUpperCase()) forma[k] = p;
-      });
-    });
-    var top = Object.keys(conteo).filter(function (k) { return conteo[k] >= 4; }).sort(function (a, b) { return conteo[b] - conteo[a]; }).slice(0, 8);
-    if (!top.length) return;
-    caja.hidden = false; caja.appendChild(crear("span", "Lo más repetido hoy:"));
-    top.forEach(function (k) {
-      var b = crear("button", forma[k] + " (" + conteo[k] + ")"); b.type = "button";
-      b.addEventListener("click", function () { $("buscar").value = forma[k]; cuantas = POR_PAGINA; pintar(); });
-      caja.appendChild(b);
-    });
-  }
   $("buscar").addEventListener("input", function () { cuantas = POR_PAGINA; pintar(); });
   $("mas").addEventListener("click", function () { cuantas += POR_PAGINA; pintar(); });
-  botonesAmbito(); botonesTema();
+  botonesAmbito();
   fetch("noticias.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
     todas = d.noticias.filter(function (n) { return /^https:\/\//.test(n.u); });
     todas.forEach(function (n) { n.busca = sinTildes(n.t + " " + (n.r || "") + " " + n.m); });
     var horas = (Date.now() - new Date(d.actualizado).getTime()) / 36e5;
     $("estado").textContent = "Actualizado " + hace(d.actualizado) + " · " + todas.length + " noticias" +
       (horas > 12 ? " · El robot no pudo actualizar en las últimas horas, así que puede faltar lo más reciente." : "");
-    repetidas(); pintar();
+    pintar();
   }).catch(function () { $("estado").textContent = "No se pudieron cargar las noticias. Recarga la página en un momento."; });
 })();
 </script>
