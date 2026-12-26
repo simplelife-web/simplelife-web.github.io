@@ -1,4 +1,4 @@
-# Robot de "Noticias" (la economía primero): cada 3 horas lee los canales RSS de varios medios
+# Robot de "Noticias de economía": cada 3 horas lee los canales RSS de varios medios
 # (ver .github/noticias/actualizar.py) y actualiza noticias/noticias.json.
 # Es gratis y no necesitas hacer nada. Para lanzarlo a mano:
 # pestaña Actions → "Robot noticias" → Run workflow.

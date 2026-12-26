@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Noticias, con la economía primero | Simplelife</title>
+<title>Noticias de economía | Simplelife</title>
 <link rel="icon" href="../logo.svg" type="image/svg+xml">
-<meta name="description" content="Noticias del Perú y del mundo con la economía primero: cifras del día, breve, enlace a cada medio y cada concepto explicado en simple.">
+<meta name="description" content="Noticias de economía del Perú y del mundo: titular, breve y enlace a cada medio. Se actualizan solas.">
 <!-- Son titulares de otros medios: no se pide a Google que indexe esta página y no lleva publicidad. -->
 <meta name="robots" content="noindex, follow">
 <link rel="canonical" href="https://simplelife-web.github.io/noticias/">
 <meta property="og:image" content="https://simplelife-web.github.io/og-imagen.png">
-<meta property="og:title" content="Noticias, con la economía primero | Simplelife">
-<meta property="og:description" content="Noticias del Perú y del mundo, con la economía primero.">
+<meta property="og:title" content="Noticias de economía | Simplelife">
+<meta property="og:description" content="Noticias de economía del Perú y del mundo, con enlace a cada medio.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://simplelife-web.github.io/noticias/">
 <meta property="og:locale" content="es_PE">
@@ -36,21 +36,6 @@
   .ambitos button { font: inherit; font-weight: 600; min-height: 46px; border: 0; border-radius: 11px; background: transparent; color: var(--muted); cursor: pointer; }
   .ambitos button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
   .ambitos small { font-weight: 400; opacity: .85; }
-  .cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 0 0 14px; }
-  .cifras a { display: block; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; text-decoration: none; color: var(--text); }
-  .cifras a:hover, .cifras a:focus-visible { border-color: var(--accent); }
-  .cifras span, .cifras small { display: block; font-size: .8rem; color: var(--muted); line-height: 1.35; }
-  .cifras b { display: block; font-size: 1.25rem; color: var(--accent); }
-  .lista .entiende { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; font-size: .85rem; }
-  .lista .entiende a { background: var(--soft); border-radius: 8px; padding: 5px 10px; text-decoration: none; }
-  .filtros { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
-  .filtros button { font: inherit; font-size: .93rem; padding: 7px 13px; min-height: 40px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; }
-  .filtros button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
-  .filtros.sub { margin-top: 8px; }
-  .filtros.sub button { font-size: .85rem; min-height: 36px; padding: 5px 11px; background: transparent; }
-  .filtros.sub button[aria-pressed="true"] { background: var(--soft); border-color: var(--accent); color: var(--accent); }
-  .repetidos { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin: 14px 0 0; font-size: .9rem; color: var(--muted); }
-  .repetidos button { font: inherit; border: 0; background: var(--soft); color: var(--accent); border-radius: 8px; padding: 5px 10px; min-height: 34px; cursor: pointer; }
   .lista { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
   .lista li { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; min-width: 0; }
   .lista .meta { font-size: .82rem; color: var(--muted); margin: 0 0 4px; }
@@ -66,25 +51,20 @@
   .fuentes h2 { font-size: 1.15rem; margin: 0 0 8px; }
   .fuentes li { margin: 5px 0; }
   footer { color: var(--muted); font-size: .9rem; padding-bottom: 30px; }
-  @media (max-width: 560px) { h1 { font-size: 1.55rem; } .lista { grid-template-columns: 1fr; } .ambitos small { display: block; font-size: .78rem; } .cifras { grid-template-columns: 1fr 1fr; } .cifras a:last-child:nth-child(odd) { grid-column: 1 / -1; }
-    .filtros { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .filtros button { white-space: nowrap; flex: 0 0 auto; } }
+  @media (max-width: 560px) { h1 { font-size: 1.55rem; } .lista { grid-template-columns: 1fr; } .ambitos small { display: block; font-size: .78rem; } }
 </style>
 </head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
 <script src="../nav.js"></script>
 <main id="contenido">
-  <h1>Noticias, con la economía primero</h1>
-  <p class="lead">Las cifras oficiales del día, lo que publican varios medios del Perú y del mundo y, si aparece un concepto de economía, su explicación en simple.</p>
+  <h1>Noticias de economía</h1>
+  <p class="lead">Lo que publican varios medios sobre la economía del Perú y del mundo: el titular, una breve y el enlace para leer la noticia completa.</p>
   <p class="estado" id="estado" role="status">Cargando las noticias…</p>
   <noscript><p>Para ver las noticias, activa JavaScript en tu navegador.</p></noscript>
 
-  <section class="cifras" id="cifras" aria-label="La economía del Perú en cifras" hidden></section>
   <div class="ambitos" id="ambitos" role="group" aria-label="Nacionales o internacionales"></div>
   <input class="buscar" id="buscar" type="search" placeholder="Buscar: dólar, inflación, empleo…" aria-label="Buscar en los titulares">
-  <div class="filtros" id="temas" role="group" aria-label="Tema"></div>
-  <div class="filtros sub" id="subtemas" role="group" aria-label="Tema de economía"></div>
-  <div class="repetidos" id="repetidos" hidden></div>
   <ul class="lista" id="lista"></ul>
   <button class="mas" id="mas" type="button" hidden>Ver más noticias</button>
 
@@ -93,10 +73,9 @@
     <ul>
       <li><b>Nacionales:</b> <a href="https://gestion.pe/" rel="noopener" target="_blank">Gestión</a>, <a href="https://elcomercio.pe/" rel="noopener" target="_blank">El Comercio</a>, <a href="https://andina.pe/" rel="noopener" target="_blank">Agencia Andina</a> y <a href="https://rpp.pe/" rel="noopener" target="_blank">RPP</a>.</li>
       <li><b>Internacionales:</b> <a href="https://es.euronews.com/" rel="noopener" target="_blank">Euronews</a>, <a href="https://news.un.org/es/" rel="noopener" target="_blank">Noticias ONU</a>, <a href="https://es.globalvoices.org/" rel="noopener" target="_blank">Global Voices en Español</a> (licencia <a href="https://creativecommons.org/licenses/by/3.0/deed.es" rel="noopener license" target="_blank">CC BY 3.0</a>) y las secciones internacionales de los medios peruanos.</li>
-      <li><b>Cifras de arriba:</b> datos oficiales del BCRP, los mismos del <a href="../glosario/">glosario</a>.</li>
     </ul>
     <p>La breve que ves entre comillas no la escribimos nosotros: es el comienzo del adelanto que cada medio publica en su canal de noticias. La noticia completa, sus fotos y sus derechos son del medio, y se lee en su página.</p>
-    <p>Simplelife no escribe ni comprueba estas noticias: solo las junta y las ordena de forma automática, así que alguna puede quedar en el grupo o tema equivocado. Se actualizan cada 3 horas, aproximadamente.</p>
+    <p>Simplelife no escribe ni comprueba estas noticias: solo las junta y las ordena de forma automática, así que alguna puede quedar en el grupo equivocado o no ser de economía. Se actualizan cada 3 horas, aproximadamente.</p>
     <p>¿Eres de un medio y no quieres aparecer? <a href="../contacto.html">Escríbenos</a> y lo quitamos.</p>
   </section>
 </main>
@@ -106,23 +85,8 @@
 <script>
 (function () {
   var AMBITOS = [["nac", "Nacionales", "Perú"], ["int", "Internacionales", "el mundo"]];
-  var TEMAS = [["economia", "Economía"], ["todo", "Todo"], ["politica", "Política"], ["tecnologia", "Ciencia y tecnología"], ["salud", "Salud"],
-    ["ambiente", "Ambiente"], ["deportes", "Deportes"], ["cultura", "Cultura"]];
-  var SUBTEMAS = [["todo", "Toda la economía"], ["precios", "Precios e inflación"], ["finanzas", "Dólar, bancos y mercados"], ["empleo", "Empleo y sueldos"],
-    ["comercio", "Comercio exterior"], ["sectores", "Minería, energía y agro"], ["empresas", "Empresas"], ["gobierno", "Gobierno e impuestos"]];
-  // Si la noticia menciona uno de estos conceptos, se enlaza su explicación del glosario
-  var CONCEPTOS = [["inflacion", "Inflación", /\binflacion\b/], ["tipo-de-cambio", "Tipo de cambio", /\b(dolar|tipo de cambio)\b/],
-    ["tasa-de-referencia", "Tasa de referencia", /\btasa de referencia\b/], ["tasa-de-interes", "Tasa de interés", /\btasas? de interes\b/],
-    ["pbi", "PBI", /\b(pbi|pib)\b/], ["remuneracion-minima-vital", "Sueldo mínimo", /\b(sueldo|salario) minimo\b/],
-    ["exportaciones-e-importaciones", "Exportaciones e importaciones", /\b(export|import)(a|o|e)\w*/], ["arancel", "Arancel", /\baranceles?\b/],
-    ["cts", "CTS", /\bcts\b/], ["gratificacion", "Gratificación", /\bgratificacion/], ["afp-y-onp", "AFP y ONP", /\b(afp|onp)\b/],
-    ["bolsa-de-valores", "Bolsa de valores", /\bbolsas? de (valores|lima|nueva york)\b/], ["deuda-publica", "Deuda pública", /\bdeuda publica\b/],
-    ["deficit-fiscal", "Déficit fiscal", /\bdeficit fiscal\b/], ["igv", "IGV", /\bigv\b/], ["impuesto-a-la-renta", "Impuesto a la Renta", /\bimpuesto a la renta\b/],
-    ["reservas-internacionales", "Reservas internacionales", /\breservas internacionales\b/], ["empleo-formal-e-informal", "Empleo informal", /\b(informalidad|empleo informal)\b/],
-    ["inversion", "Inversión", /\binversion\b/]];
-  var VACIAS = "millones medidas conoce proyecto cuanto consulta revisa este como sabado viernes sobre entre desde hasta contra tras como para pero este esta estos estas unos unas sus del las los que con por una dia dias hoy ayer año años nuevo nueva mas sin segun ante cada todo todos asi donde cuando quien cual fue son ser han hay sera puede tiene dice otra otro tambien despues antes primer primera video fotos vivo noticias mundo diciembre enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre lunes martes miercoles jueves viernes sabado domingo quienes porque estan estar sido gran muy peru peruano peruana".split(" ");
   var POR_PAGINA = 40;
-  var todas = [], ambito = location.hash === "#internacionales" ? "int" : "nac", tema = "economia", sub = "todo", cuantas = POR_PAGINA;
+  var todas = [], ambito = location.hash === "#internacionales" ? "int" : "nac", cuantas = POR_PAGINA;
   var $ = function (id) { return document.getElementById(id); };
   function sinTildes(s) { return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u0302\u0304-\u036f]/g, "").normalize("NFC"); }
   function crear(etiqueta, texto, clase) { var e = document.createElement(etiqueta); if (texto) e.textContent = texto; if (clase) e.className = clase; return e; }
@@ -136,7 +100,6 @@
     var q = sinTildes($("buscar").value.trim());
     return todas.filter(function (n) {
       if (n.g !== ambito) return false;
-      if (tema === "economia" ? !n.e || (sub !== "todo" && n.c !== sub) : tema !== "todo" && (n.e || n.c !== tema)) return false;
       return !q || n.busca.indexOf(q) >= 0;
     });
   }
@@ -152,15 +115,10 @@
       if (n.r) li.appendChild(crear("p", "«" + n.r + "»", "resumen"));
       var ir = crear("a", "Leer en " + n.m + " →", "ir"); ir.href = n.u; ir.target = "_blank"; ir.rel = "noopener nofollow";
       li.appendChild(ir);
-      var caja = crear("div", null, "entiende");
-      CONCEPTOS.filter(function (c) { return c[2].test(n.busca); }).slice(0, 2).forEach(function (c) {
-        var x = crear("a", "Entiende: " + c[1]); x.href = "../glosario/" + c[0] + ".html"; caja.appendChild(x);
-      });
-      if (n.e && caja.childNodes.length) li.appendChild(caja);
       ul.appendChild(li);
     });
     $("mas").hidden = lista.length <= cuantas;
-    if (!lista.length && todas.length) ul.appendChild(crear("li", "No hay noticias con eso ahora. Prueba otra palabra, el tema «Todo» o la otra pestaña."));
+    if (!lista.length && todas.length) ul.appendChild(crear("li", "No hay noticias con eso ahora. Prueba otra palabra o la otra pestaña."));
   }
   function botonesAmbito() {
     AMBITOS.forEach(function (x) {
@@ -170,76 +128,21 @@
         ambito = x[0]; cuantas = POR_PAGINA;
         Array.prototype.forEach.call($("ambitos").children, function (o) { o.setAttribute("aria-pressed", o === b); });
         history.replaceState(null, "", ambito === "int" ? "#internacionales" : "#nacionales");
-        repetidas(); pintar();
+        pintar();
       });
       $("ambitos").appendChild(b);
     });
   }
-  function filaBotones(caja, lista, activo, elegir) {
-    lista.forEach(function (t) {
-      var b = crear("button", t[1]); b.type = "button"; b.setAttribute("aria-pressed", t[0] === activo);
-      b.addEventListener("click", function () {
-        cuantas = POR_PAGINA; elegir(t[0]);
-        Array.prototype.forEach.call(caja.children, function (o) { o.setAttribute("aria-pressed", o === b); });
-        pintar();
-      });
-      caja.appendChild(b);
-    });
-  }
-  function botonesTema() {
-    filaBotones($("temas"), TEMAS, tema, function (t) { tema = t; $("subtemas").hidden = t !== "economia"; repetidas(); });
-    filaBotones($("subtemas"), SUBTEMAS, sub, function (t) { sub = t; });
-  }
-  // Las palabras que más se repiten en los titulares de las últimas 24 horas
-  function repetidas() {
-    var conteo = {}, forma = {}, caja = $("repetidos");
-    caja.textContent = ""; caja.hidden = true;
-    todas.forEach(function (n) {
-      if (n.g !== ambito || (tema === "economia" && !n.e) || Date.now() - new Date(n.d).getTime() > 864e5) return;
-      var vistas = {};
-      (n.t.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{4,}/g) || []).forEach(function (p) {
-        var k = sinTildes(p);
-        if (vistas[k] || VACIAS.indexOf(k) >= 0) return;
-        vistas[k] = true; conteo[k] = (conteo[k] || 0) + 1;
-        if (!forma[k] || p.charAt(0) === p.charAt(0).toUpperCase()) forma[k] = p;
-      });
-    });
-    var top = Object.keys(conteo).filter(function (k) { return conteo[k] >= 4; }).sort(function (a, b) { return conteo[b] - conteo[a]; }).slice(0, 8);
-    if (!top.length) return;
-    caja.hidden = false; caja.appendChild(crear("span", "Lo más repetido hoy:"));
-    top.forEach(function (k) {
-      var b = crear("button", forma[k] + " (" + conteo[k] + ")"); b.type = "button";
-      b.addEventListener("click", function () { $("buscar").value = forma[k]; cuantas = POR_PAGINA; pintar(); });
-      caja.appendChild(b);
-    });
-  }
-  // Las cifras oficiales del día (las mismas del glosario)
-  function num(v, d) { return v.toLocaleString("es-PE", { minimumFractionDigits: d, maximumFractionDigits: d }); }
-  function cifras(d) {
-    var MES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-    [["tc", "Dólar (venta)", "../glosario/tipo-de-cambio.html", function (v) { return "S/ " + v.toFixed(3); }],
-     ["inflacion12", "Inflación a 12 meses", "../glosario/inflacion.html", function (v) { return num(v, 2) + " %"; }],
-     ["tasa_ref", "Tasa de referencia", "../glosario/tasa-de-referencia.html", function (v) { return num(v, 2) + " %"; }],
-     ["cobre", "Cobre, US$ por libra", "../precios/#mundo", function (v) { return num(v / 100, 2); }],
-     ["oro", "Oro, US$ por onza", "../precios/#mundo", function (v) { return num(v, 0); }]].forEach(function (x) {
-      var c = d.cifras[x[0]]; if (!c) return;
-      var a = crear("a"); a.href = x[2];
-      var f = String(c.fecha).split("-"), cuando = f.length === 3 ? Number(f[2]) + " de " + MES[f[1] - 1] : MES[f[1] - 1] + " " + f[0];
-      a.appendChild(crear("span", x[1])); a.appendChild(crear("b", x[3](c.valor))); a.appendChild(crear("small", cuando));
-      $("cifras").appendChild(a); $("cifras").hidden = false;
-    });
-  }
-  fetch("../glosario/cifras.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(cifras).catch(function () {});
   $("buscar").addEventListener("input", function () { cuantas = POR_PAGINA; pintar(); });
   $("mas").addEventListener("click", function () { cuantas += POR_PAGINA; pintar(); });
-  botonesAmbito(); botonesTema();
+  botonesAmbito();
   fetch("noticias.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
     todas = d.noticias.filter(function (n) { return /^https:\/\//.test(n.u); });
     todas.forEach(function (n) { n.busca = sinTildes(n.t + " " + (n.r || "") + " " + n.m); });
     var horas = (Date.now() - new Date(d.actualizado).getTime()) / 36e5;
     $("estado").textContent = "Actualizado " + hace(d.actualizado) + " · " + todas.length + " noticias" +
       (horas > 12 ? " · El robot no pudo actualizar en las últimas horas, así que puede faltar lo más reciente." : "");
-    repetidas(); pintar();
+    pintar();
   }).catch(function () { $("estado").textContent = "No se pudieron cargar las noticias. Recarga la página en un momento."; });
 })();
 </script>

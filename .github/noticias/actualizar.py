@@ -6,8 +6,7 @@ noticias/noticias.json con el titular, una breve cita del adelanto que el propio
 medio incluye en su canal, el nombre del medio y el enlace a la noticia real.
 Nunca copia artículos completos ni fotos.
 
-La economía va primero: cada noticia se marca como económica (con su tema) o no
-(con un tema general), y queda en «nacionales» (Perú) o «internacionales».
+Solo se guardan noticias de economía, en «nacionales» (Perú) o «internacionales».
 Para sumar o quitar medios, edita FUENTES.
 """
 import gzip
@@ -30,19 +29,17 @@ ONU = "https://news.un.org/feed/subscribe/es/news/"
 ARC = "/arc/outboundfeeds/rss/category/%s/?outputType=xml"
 # (id, nombre visible, canal RSS, ámbito de partida, ¿es un canal solo de economía?)
 # Ámbito «peru»: medio peruano, lo que no sea de la sección internacional es nacional.
-# Los canales de economía van primero; en los generales se reconoce lo económico por las palabras.
+# De los canales generales solo se guarda lo que habla de economía.
 FUENTES = [
     ("gestion", "Gestión", "https://gestion.pe" + ARC % "economia", "peru", True),
     ("comercio", "El Comercio", "https://elcomercio.pe" + ARC % "economia", "peru", True),
     ("andina", "Agencia Andina", "https://andina.pe/agencia/rss?id=2", "peru", True),
     ("euronews", "Euronews", "https://es.euronews.com/rss?level=theme&name=business", "int", True),
-    ("onu", "Noticias ONU", ONU + "topic/economic-development/feed/rss.xml", "int", False),
-    ("andina", "Agencia Andina", "https://andina.pe/agencia/rss", "peru", False),
-    ("andina", "Agencia Andina", "https://andina.pe/agencia/rss?id=6", "peru", False),
     ("rpp", "RPP", "https://rpp.pe/rss", "peru", False),
-    ("comercio", "El Comercio", "https://elcomercio.pe/arc/outboundfeeds/rss/?outputType=xml", "peru", False),
+    ("andina", "Agencia Andina", "https://andina.pe/agencia/rss?id=6", "peru", False),
     ("gestion", "Gestión", "https://gestion.pe" + ARC % "mundo", "peru", False),
-    ("onu", "Noticias ONU", ONU + "all/rss.xml", "int", False),
+    ("comercio", "El Comercio", "https://elcomercio.pe" + ARC % "mundo", "peru", False),
+    ("onu", "Noticias ONU", ONU + "topic/economic-development/feed/rss.xml", "int", False),
     ("euronews", "Euronews", "https://es.euronews.com/rss", "int", False),
     ("gv", "Global Voices", "https://es.globalvoices.org/feed/", "int", False),
 ]
@@ -50,8 +47,8 @@ FUENTES = [
 # Cuánto tiempo se queda una noticia (2 días salvo estas), y máximo por medio y en total
 EDAD_MAXIMA = {"onu": timedelta(days=12), "gv": timedelta(days=14), "euronews": timedelta(days=6)}
 EDAD_NORMAL = timedelta(hours=48)
-MAX_POR_MEDIO = {True: 40, False: 15}  # económicas y demás, por medio
-MAX_TOTAL = 450
+MAX_POR_MEDIO = 40
+MAX_TOTAL = 320
 LARGO_BREVE = 180
 
 ACTIVAS = {f[0] for f in FUENTES}
@@ -59,68 +56,20 @@ ACTIVAS = {f[0] for f in FUENTES}
 PERU = r"\b(peru|peruan\w*|lima|callao|cusco|arequipa|piura|trujillo|chiclayo|loreto|puno|junin|ancash|tacna|senamhi|sunat|reniec|onpe|jne|mtc|minsa|minedu|bcrp)\b"
 EXTRANJERO = r"\b(eeuu|ee\.?\s?uu\.?|estados unidos|trump|rusia|ucrania|china|gaza|israel|iran|europa|union europea|espana|francia|alemania|reino unido|mexico|argentina|brasil|chile|colombia|venezuela|ecuador|bolivia|cuba|japon|india|africa|siria|libano|papa)\b"
 
-TEMAS = [  # temas económicos: el primero que coincide gana
-    ("precios", r"\b(inflacion|ipc|precios?|canasta|alza de|sube el|baja el|costo de vida|tarifas?|combustibles?|gasolina|balon de gas)\b"),
-    ("gobierno", r"\b(mef|sunat|impuestos?|tributari\w*|igv|presupuesto|deficit|fiscal(es)? de la nacion|politica (fiscal|monetaria)|ministr[oa] de economia|subsidios?|bono fen|proinversion|obras? public\w*|gasto public\w*|regulacion)\b"),
-    ("finanzas", r"\b(dolar|euro|tipo de cambio|bcrp?|bcr|banco central|reserva federal|fed|bce|tasas? de interes|tasa de referencia|bancos?|bancari\w*|bolsas?|acciones|bonos?|creditos?|hipoteca\w*|deuda|finanzas|financier\w*|inversionistas|mercados? (financier\w*|cambiari\w*|bursatil\w*|de valores)|bitcoin|cripto\w*|fmi|afp|cajas? municipal\w*)\b"),
-    ("empleo", r"\b(empleos?|desempleo|trabajador\w*|laboral\w*|sueldos?|salari\w*|remuneracion\w*|cts|gratificacion\w*|planilla|huelga|despidos?|jubila\w*|pensiones?|onp|feriados?|sunafil)\b"),
-    ("comercio", r"\b(export\w*|import\w*|aranceles?|arancelari\w*|comercio (exterior|internacional|mundial)|tlc|libre comercio|aduanas?|puertos?|chancay|agroexport\w*)\b"),
-    ("sectores", r"\b(miner\w*|cobre|oro|litio|petroleo|gas natural|energia|electric\w*|hidrocarburos|agro\w*|agricola\w*|agrari\w*|pesca\w*|anchoveta|construccion|inmobiliari\w*|turismo|manufactura|industria\w*)\b"),
-    ("empresas", r"\b(empresas?|empresari\w*|negocios?|compania\w*|marcas?|ventas|consumo|consumidor\w*|emprend\w*|franquicia\w*|supermercados?|retail|aerolineas?|inversion\w*)\b"),
-]
-# Palabras que bastan para que una noticia de un canal general cuente como economía
-ECONOMIA = r"\b(economi\w*|inflacion|pbi|pib|dolar|tipo de cambio|banco central|bcrp|reserva federal|fmi|banco mundial|cepal|aranceles?|export\w*|import\w*|inversion\w*|empleo|desempleo|salario\w*|sueldo\w*|pobreza|impuestos?|sunat|mef|deuda|presupuesto|petroleo|cobre|mineria|bolsas?|mercados? (financier\w*|de valores|bursatil\w*)|recesion|tasas? de interes|comercio (exterior|internacional|mundial)|tlc|subsidios?)\b"
-
-
-GENERALES = [  # temas de lo que no es economía
-    ("deportes", r"\b(futbol|seleccion peruana|mundial de clubes|liga [a-z0-9]+|champions|tenis|voley|olimpic\w*|alianza lima|universitario de deportes|sporting cristal|real madrid|barcelona fc|messi|formula 1|nba|boxeo|gol(es)?)\b"),
-    ("salud", r"\b(salud|hospital\w*|vacuna\w*|virus|dengue|covid|gripe|cancer|medic\w*|enfermedad\w*|oms|epidemi\w*|brote)\b"),
-    ("ambiente", r"\b(clima\w*|ambient\w*|sismos?|temblor(es)?|terremotos?|aludes?|huaicos?|volcan\w*|lluvias?|inundacion\w*|huracan(es)?|incendio\w* forestal\w*|sequia|amazonia|glaciar\w*|contaminacion|biodiversidad|volcan)\b"),
-    ("tecnologia", r"\b(tecnolog\w*|inteligencia artificial|ia|cientific\w*|ciencia|nasa|espacial|satelite|google|apple|microsoft|meta|openai|internet|robot\w*|ciberataque\w*|celular\w*)\b"),
-    ("cultura", r"\b(cine|pelicula\w*|serie|musica|concierto\w*|cantante|artista\w*|libro\w*|museo\w*|festival|premio nobel|netflix|actor|actriz)\b"),
-    ("politica", r"\b(gobierno|president\w*|elecci\w*|congreso|parlamento|ministr\w*|guerra|ataque\w*|bombarde\w*|militar\w*|misil(es)?|protesta\w*|tribunal|justicia|fiscal\w*|juez|onu|otan|ue|diploma\w*|migra\w*|refugiad\w*|derechos humanos|trump|putin|ucrania|gaza|israel|rusia|china)\b"),
-]
-
-
-# La sección del medio (en la dirección de la noticia) manda sobre las palabras del titular
-TEMAS_POR_DIRECCION = [
-    ("deportes", r"/(futbol|deportes?|deporte-total|voley|tenis|polideportivo)/"),
-    ("tecnologia", r"/(tecnologia|ciencia|tecnologia-ciencia)/"),
-    ("cultura", r"/(cine|luces|musica|entretenimiento|cultura|tv|famosos|eldominical)/"),
-    ("politica", r"/(politica)/"),
-]
-DIRECCION_ECONOMICA = r"/(economia|negocios|finanzas-personales|mercados|business|g-de-gestion)/"
-INTERNACIONAL_POR_DIRECCION = r"/(mundo|internacional|ligas-internacionales|futbol-mundial)/"
+# Palabras que bastan para que un titular de un canal general cuente como economía
+ECONOMIA = r"\b(economi\w*|inflacion|pbi|pib|dolar|tipo de cambio|banco central|bcrp|reserva federal|fmi|banco mundial|cepal|aranceles?|export\w*|import\w*|inversion\w*|empleo|desempleo|salario\w*|sueldo\w*|pobreza|impuestos?|sunat|mef|deuda|presupuesto|mineria|bolsas?|mercados? (financier\w*|de valores|bursatil\w*)|recesion|tasas? de interes|comercio (exterior|internacional|mundial)|tlc|subsidios?)\b"
+DIRECCION_ECONOMICA = r"/(economia|negocios|finanzas-personales|mercados|business)/"
+INTERNACIONAL_POR_DIRECCION = r"/(mundo|internacional)/"
 
 
 def sin_tildes(texto):
     return "".join(c for c in unicodedata.normalize("NFD", texto.lower()) if unicodedata.category(c) != "Mn")
 
 
-def tema_economico(titular, breve):
-    # El tema sale primero del titular; la breve solo decide si el titular no basta
-    for texto in (sin_tildes(titular), sin_tildes(breve)):
-        for tema, patron in TEMAS:
-            if re.search(patron, texto):
-                return tema
-    return "otros"
-
-
-def tema_general(url, texto):
-    for tema, patron in TEMAS_POR_DIRECCION:
-        if re.search(patron, url):
-            return tema
-    limpio = sin_tildes(texto)
-    for tema, patron in GENERALES:
-        if re.search(patron, limpio):
-            return tema
-    return "otros"
-
-
-def es_economia(url, texto):
+def es_economia(url, titular):
     if re.search(r"/(futbol|deportes?|deporte-total|famosos|cine|tv|entretenimiento)/", url):
         return False
-    return bool(re.search(DIRECCION_ECONOMICA, url) or re.search(ECONOMIA, sin_tildes(texto)))
+    return bool(re.search(DIRECCION_ECONOMICA, url) or re.search(ECONOMIA, sin_tildes(titular)))
 
 
 def ambito_de(partida, url, texto):
@@ -194,11 +143,10 @@ def leer_rss(contenido, fuente, nombre, partida, solo_economia):
         if not titular or not url.startswith("https://") or titular.startswith("Últimas noticias |"):
             continue
         breve = breve_de(item.findtext("description"), titular)
-        texto = titular + " " + breve
-        economica = solo_economia or es_economia(url, texto)
+        if not solo_economia and not es_economia(url, titular):
+            continue
         n = {"f": fuente, "m": nombre, "t": titular, "u": url, "d": iso(fecha),
-             "e": economica, "c": tema_economico(titular, breve) if economica else tema_general(url, texto),
-             "g": ambito_de(partida, url, titular if partida == "int" else texto)}
+             "g": ambito_de(partida, url, titular if partida == "int" else titular + " " + breve)}
         if breve:
             n["r"] = breve
         salida.append(n)
@@ -217,12 +165,11 @@ def juntar(nuevas, anteriores, ahora):
             continue
         if n["f"] not in ACTIVAS or ahora - de_iso(n["d"]) > EDAD_MAXIMA.get(n["f"], EDAD_NORMAL):
             continue
-        cupo = (n["m"], n.get("e", False))
-        if por_medio.get(cupo, 0) >= MAX_POR_MEDIO[cupo[1]]:
+        if por_medio.get(n["m"], 0) >= MAX_POR_MEDIO:
             continue
         vistas.add(n["u"])
         titulos.add(clave_titulo)
-        por_medio[cupo] = por_medio.get(cupo, 0) + 1
+        por_medio[n["m"]] = por_medio.get(n["m"], 0) + 1
         salida.append(n)
     return salida[:MAX_TOTAL]
 
@@ -238,9 +185,7 @@ def main():
 
     def intentar(fuente, etiqueta, leer):
         try:
-            lote = leer()
-            if not lote:
-                raise ValueError("respondió sin noticias")
+            lote = leer()  # un canal general puede no traer nada de economía en ese momento
             nuevas.extend(lote)
             bien[fuente] = True
             print(f"OK    {etiqueta}: {len(lote)}")
