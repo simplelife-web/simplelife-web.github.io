@@ -223,7 +223,7 @@
     }
     if (!resultados.length) {
       return {
-        texto: 'No encontré eso en Simplelife. Prueba con otras palabras (por ejemplo «renovar DNI» o «qué es la inflación»).',
+        texto: 'No encontré eso en la página. Prueba con otras palabras (por ejemplo «renovar DNI» o «qué es la inflación»).',
         enlaces: [{ u: 'contacto.html', t: 'Escríbenos', s: 'Contacto' }]
       };
     }
@@ -391,7 +391,7 @@
 
   function pintar() {
     log.textContent = '';
-    log.appendChild(burbuja({ rol: 'el', texto: '¡Hola! Soy el ayudante de Simplelife. Pregúntame por un trámite, una palabra de economía o cómo usar una herramienta.' }));
+    log.appendChild(burbuja({ rol: 'el', texto: '¡Hola! Soy tu ayudante. Pregúntame por un trámite, una palabra de economía o cómo usar una herramienta.' }));
     estado.mensajes.forEach(function (m) { log.appendChild(burbuja(m)); });
     if (!estado.mensajes.length) {
       var seccion = location.pathname.replace(BASE.pathname, '').split('/')[0];

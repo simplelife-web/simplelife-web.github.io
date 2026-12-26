@@ -80,7 +80,7 @@
     });
     caja.appendChild(ul);
     caja.appendChild(el('p', 'rev', 'Actualizado el ' + hoyTexto(D.revisado) +
-      '. Un robot de Simplelife revisa las fuentes oficiales todos los días: los datos diarios cambian cada día hábil y los mensuales, cuando la entidad publica el mes nuevo.'));
+      '. Un robot revisa las fuentes oficiales todos los días: los datos diarios cambian cada día hábil y los mensuales, cuando la entidad publica el mes nuevo.'));
     lead.parentNode.insertBefore(caja, lead.nextSibling);
   }
 

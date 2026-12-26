@@ -194,7 +194,7 @@ def main():
         v = (por_mes[f] / por_mes[hace12] - 1) * 100
         cifras["subyacente"] = {"nombre": "Inflación sin alimentos ni energía, últimos 12 meses (Lima)", "valor": round(v, 6),
                                 "unidad": "", "formato": "pct2", "fecha": f,
-                                "fuente": "BCRP, serie " + SUBYACENTE + " (cálculo de Simplelife)", "oficial": oficial,
+                                "fuente": "BCRP, serie " + SUBYACENTE + " (cálculo propio)", "oficial": oficial,
                                 "enlace": enlace_bcrp(SUBYACENTE, False)}
         print(f"subyacente: {v:.2f} ({f})")
     except Exception as e:  # noqa: BLE001
