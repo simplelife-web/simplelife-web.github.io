@@ -97,6 +97,7 @@
   .t8 .icon { background: linear-gradient(135deg, #efe9fb, #ddd0f5); --b1: #cdbdf0; --b2: #f7f3fe; }
   .t9 .icon { background: linear-gradient(135deg, #eef6df, #d8ebba); --b1: #c6e19c; --b2: #f6fbee; }
   .t10 .icon { background: linear-gradient(135deg, #fdeee3, #f8d9c2); --b1: #f2c6a6; --b2: #fff6ef; }
+  .t11 .icon { background: linear-gradient(135deg, #e0f2f9, #c3e3f0); --b1: #aed8ea; --b2: #f0f9fd; }
   .soon .icon { background: linear-gradient(135deg, #eef6f1, #e0efe6); --b1: #d3e9dc; --b2: #f6fbf8; }
   @media (prefers-color-scheme: dark) {
     .t1 .icon { background: linear-gradient(135deg, #1f3a2f, #18302a); --b1: #24473a; --b2: #2a4c3f; }
@@ -109,6 +110,7 @@
     .t8 .icon { background: linear-gradient(135deg, #2a2140, #231b37); --b1: #33284f; --b2: #3a2d58; }
     .t9 .icon { background: linear-gradient(135deg, #26331a, #1f2a15); --b1: #2f4020; --b2: #344624; }
     .t10 .icon { background: linear-gradient(135deg, #3a281c, #30211a); --b1: #4a3424; --b2: #503928; }
+    .t11 .icon { background: linear-gradient(135deg, #16303a, #122831); --b1: #1d3d4a; --b2: #214553; }
     .soon .icon { background: linear-gradient(135deg, #1d2a24, #18231e); --b1: #23352c; --b2: #273a30; }
   }
   .tool h2 { font-size: 1.25rem; line-height: 1.25; margin: 0 0 6px; }
@@ -118,7 +120,8 @@
   .soon h2 { color: var(--text); }
   /* El cuadro de ideas ocupa toda la fila, en horizontal, para no dejar huecos */
   .soon-li { grid-column: 1 / -1; }
-  /* Con 9 herramientas en 3 columnas, el cuadro de ideas ocupa una fila completa, en horizontal */
+  /* Con 10 herramientas, en 3 columnas sobran dos huecos junto a la última: el cuadro de ideas los llena */
+  @media (min-width: 910px) { .soon-li { grid-column: span 2; } .soon-li .soon { height: 100%; } }
   .soon { flex-direction: row; gap: 22px; padding: 14px 22px; text-align: left; justify-content: flex-start; }
   .soon .icon { flex: 0 0 160px; width: 160px; height: 96px; margin: 0; }
   .soon .icon svg { width: 84px; height: 84px; }
@@ -379,6 +382,22 @@
         <span class="go">Leer las guías →</span>
       </a>
     </li>
+    <li>
+      <a class="tool t11" href="noticias/">
+        <span class="icon" aria-hidden="true"><svg viewBox="0 0 128 128"><g>
+<circle cx="64" cy="62" r="42" fill="#8fd0ea" stroke="#1f6f8c" stroke-width="2.5"/>
+<path d="M36 36c10 2 16 8 14 15s-14 6-15 14 6 9 6 18c-12-6-21-24-18-35zM80 24c-2 8-12 8-10 16s16 4 18 12-6 10-2 18 14 4 18-2c4-20-6-36-24-44z" fill="#5cbf7a"/>
+<ellipse cx="55" cy="60" rx="2.8" ry="3.6" fill="#10313f"/><ellipse cx="74" cy="60" rx="2.8" ry="3.6" fill="#10313f"/><circle cx="56" cy="59" r="1" fill="#fff"/><circle cx="75" cy="59" r="1" fill="#fff"/>
+<circle cx="49" cy="69" r="2.6" fill="#f29a9a" opacity=".85"/><circle cx="80" cy="69" r="2.6" fill="#f29a9a" opacity=".85"/>
+<path d="M60 70q4.5 4 9 0" stroke="#10313f" stroke-width="2" stroke-linecap="round" fill="none"/>
+<rect x="66" y="82" width="46" height="32" rx="5" fill="#ffffff" stroke="#1f6f8c" stroke-width="2.5"/>
+<path d="M73 91h32" stroke="#e85d5d" stroke-width="4" stroke-linecap="round"/><path d="M73 99h13M73 106h13M92 99h13M92 106h13" stroke="#9fc4d4" stroke-width="3" stroke-linecap="round"/>
+</g></svg></span>
+        <h2>Noticias del mundo</h2>
+        <p>Titulares del mundo y del Perú en un solo lugar, ordenados por tema, con enlace a cada medio. Se actualizan solos.</p>
+        <span class="go">Ver las noticias →</span>
+      </a>
+    </li>
     <li class="soon-li">
       <div class="tool soon">
         <span class="icon" aria-hidden="true"><svg viewBox="0 0 128 128"><g>
@@ -430,11 +449,11 @@
   <section class="about">
     <h2>Novedades</h2>
     <ul class="novedades">
+      <li><time datetime="2026-12-26">26 de diciembre de 2026</time>: nueva sección <a href="noticias/">Noticias del mundo</a>, con titulares ordenados por tema.</li>
       <li><time datetime="2026-12-26">26 de diciembre de 2026</time>: nuevo ayudante «¿Te ayudo?» en todas las páginas: pregúntale por un trámite, una palabra de economía o cómo usar una herramienta.</li>
       <li><time datetime="2026-12-22">22 de diciembre de 2026</time>: nueva guía en <a href="guias/">Economía peruana en simple</a>: <a href="guias/tu-ahorro-le-gana-a-la-inflacion.html">¿Tu ahorro le gana a la inflación? La tasa real de los depósitos en soles</a>.</li>
       <li><time datetime="2026-12-20">20 de diciembre de 2026</time>: nueva guía en <a href="guias/">Economía peruana en simple</a>: <a href="guias/sueldo-minimo-y-poder-de-compra.html">El sueldo mínimo y lo que realmente compra: de 2012 a hoy</a>.</li>
       <li><time datetime="2026-12-18">18 de diciembre de 2026</time>: nueva guía en <a href="guias/">Economía peruana en simple</a>: <a href="guias/tasas-de-interes-de-los-bancos.html">¿Por qué los bancos cobran tanto y pagan tan poco? Las tasas en soles</a>.</li>
-      <li><time datetime="2026-12-15">15 de diciembre de 2026</time>: nueva guía en <a href="guias/">Economía peruana en simple</a>: <a href="guias/riesgo-pais-del-peru.html">El riesgo país del Perú: qué es y por qué te importa</a>.</li>
     </ul>
     <p>Las cifras de inflación, precios y del glosario se actualizan cada día de forma automática.</p>
   </section>

@@ -90,6 +90,15 @@ def eventos():
         problemas.append(f"**¿Qué hago hoy?**: solo quedan {len(d['eventos'])} eventos.")
 
 
+def noticias():
+    d = leer("noticias/noticias.json")
+    dias("Noticias", "la lista", d["actualizado"], 1)
+    for fuente, dato in d["fuentes"].items():
+        ultima = dato.get("ultima")
+        if not dato["ok"] and (not ultima or (HOY - date.fromisoformat(ultima[:10])).days >= 2):
+            problemas.append(f"**Noticias**: la fuente «{fuente}» lleva días sin responder.")
+
+
 def guias():
     dias("Guías", "los datos del BCRP", leer("guias/datos.json")["revisado"], 10)
     with open(os.path.join(RAIZ, ".github/guias/contenido.py"), encoding="utf-8") as f:
@@ -100,7 +109,8 @@ def guias():
 
 
 for nombre, revisar in (("Cifras del glosario", cifras), ("Inflación", inflacion), ("Precios", precios),
-                        ("Sueldo (AFP)", sueldo), ("¿Qué hago hoy?", eventos), ("Guías", guias)):
+                        ("Sueldo (AFP)", sueldo), ("¿Qué hago hoy?", eventos), ("Guías", guias),
+                        ("Noticias", noticias)):
     try:
         revisar()
     except Exception as e:  # noqa: BLE001

@@ -15,6 +15,7 @@
     { href: 'prestamos/', texto: 'Préstamos' },
     { href: 'precios/', texto: 'Precios' },
     { href: 'guias/', texto: 'Guías' },
+    { href: 'noticias/', texto: 'Noticias' },
     { href: 'glosario/', texto: 'Glosario' }
   ];
   var EXTRA = [
