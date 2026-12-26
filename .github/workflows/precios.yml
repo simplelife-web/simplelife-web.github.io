@@ -9,6 +9,7 @@ on:
     - cron: "0 13 * * *"   # 8:00 a. m. de Lima, todos los días
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - .github/precios/**
       - .github/workflows/precios.yml
@@ -25,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Descargar precios oficiales
         run: python3 .github/precios/actualizar.py
       - name: Guardar los datos nuevos

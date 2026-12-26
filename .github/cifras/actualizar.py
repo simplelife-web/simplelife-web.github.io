@@ -16,7 +16,7 @@ import re
 import time
 import sys
 import urllib.request
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rmv  # noqa: E402
@@ -24,7 +24,7 @@ import rmv  # noqa: E402
 RAIZ = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", ".."))
 ARCHIVO = os.path.join(RAIZ, "glosario", "cifras.json")
 UA = {"User-Agent": "SimplelifeBot/1.0 (+https://simplelife-web.github.io/glosario/)"}
-HOY = date.today()
+HOY = datetime.now(timezone(timedelta(hours=-5))).date()  # fecha de Lima, no la del servidor
 MES = {"ene": 1, "feb": 2, "mar": 3, "abr": 4, "may": 5, "jun": 6, "jul": 7, "ago": 8,
        "sep": 9, "set": 9, "oct": 10, "nov": 11, "dic": 12}
 SERIES = "https://estadisticas.bcrp.gob.pe/estadisticas/series/"
@@ -134,7 +134,11 @@ def enlace_bcrp(codigo, diaria):
 
 
 def uit():
-    """Lee la tabla de la SUNAT: año, valor y norma. Devuelve la fila del año más reciente."""
+    """Lee la tabla de la SUNAT: año, valor y norma. Devuelve la UIT que rige hoy.
+
+    La SUNAT suele publicar la UIT del año siguiente a fines de diciembre: esa fila se
+    ignora hasta el 1 de enero, para no calcular impuestos con un valor que aún no rige.
+    """
     crudo = traer("https://www.sunat.gob.pe/indicestasas/uit.html")
     try:
         texto = crudo.decode("utf-8")
@@ -145,7 +149,10 @@ def uit():
     filas = re.findall(r"\b(20\d\d) ([\d.,]{4,6}) (D\.\s?S\.[^0-9]*[\d-]+-?EF)", texto)
     if not filas:
         raise RuntimeError("No se encontró la tabla de la UIT en la página de la SUNAT")
-    anio, valor, norma = max(filas, key=lambda f: int(f[0]))
+    vigentes = [f for f in filas if int(f[0]) <= HOY.year]
+    if not vigentes:
+        raise RuntimeError("La tabla de la SUNAT no trae una UIT vigente")
+    anio, valor, norma = max(vigentes, key=lambda f: int(f[0]))
     valor = int(re.sub(r"[.,]", "", valor))
     if not 3000 <= valor <= 20000:
         raise RuntimeError(f"Valor de la UIT raro: {valor}")

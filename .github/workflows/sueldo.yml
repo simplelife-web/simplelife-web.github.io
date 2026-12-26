@@ -7,8 +7,10 @@ name: Robot sueldo (AFP)
 on:
   schedule:
     - cron: "45 12 * * *"   # 7:45 a. m. de Lima, todos los días
+    - cron: "20 17 * * *"   # 12:20 p. m. de Lima: segundo intento, porque la SBS falla a ratos
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - .github/robot/actualizar-afp.mjs
       - .github/workflows/sueldo.yml
@@ -23,10 +25,10 @@ concurrency:
 jobs:
   actualizar:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
       - name: Leer la tabla de comisiones de la SBS

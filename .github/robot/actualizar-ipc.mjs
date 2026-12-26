@@ -53,7 +53,7 @@ const salida = {
   enlace: `https://estadisticas.bcrp.gob.pe/estadisticas/series/mensuales/resultados/${SERIE}/html`,
   desde: meses[0][0],
   hasta: meses[meses.length - 1][0],
-  revisado: hoy.toISOString().slice(0, 10),
+  revisado: new Date(hoy - 5 * 3600e3).toISOString().slice(0, 10), // fecha de Lima
   // Un número por mes, empezando en "desde".
   indice: meses.map(([, v]) => v)
 };
