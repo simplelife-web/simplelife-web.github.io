@@ -13,14 +13,14 @@ const UA = "Mozilla/5.0 (compatible; SimplelifeBot/1.0; +https://simplelife-web.
 const AFPS = ["HABITAT", "INTEGRA", "PRIMA", "PROFUTURO"];
 
 async function traer() {
-  for (let intento = 1; intento <= 4; intento++) {
+  for (let intento = 1; intento <= 6; intento++) {
     try {
       const r = await fetch(URL_SBS, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(60000) });
       const html = r.ok ? await r.text() : "";
       if (r.ok && /HABITAT/i.test(html) && /PROFUTURO/i.test(html)) return html;
       console.log(`Intento ${intento}: la SBS respondió ${r.status}${r.ok ? " sin la tabla de comisiones" : ""}`);
     } catch (e) { console.log(`Intento ${intento}: ${e.cause?.code || e.message}`); }
-    await new Promise((ok) => setTimeout(ok, 5000 * intento));
+    await new Promise((ok) => setTimeout(ok, 15000 * intento));
   }
   throw new Error("No se pudo descargar la tabla de la SBS");
 }
@@ -60,7 +60,7 @@ const nuevo = {
   fuente: "Superintendencia de Banca, Seguros y AFP (SBS)",
   enlace: URL_SBS,
   mes,
-  revisado: new Date().toISOString().slice(0, 10),
+  revisado: new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10) /* fecha de Lima */,
   nota: "Porcentajes sobre la remuneración bruta mensual. La prima de seguros se cobra hasta la remuneración máxima asegurable (tope, en soles).",
   afp
 };

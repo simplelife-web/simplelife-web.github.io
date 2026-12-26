@@ -1,0 +1,45 @@
+# Vigilante: cada tarde comprueba que los datos publicados por los demás robots estén
+# al día. Si algo se atrasó, abre un aviso en la pestaña Issues (GitHub te manda un
+# correo) y lo cierra solo cuando todo vuelve a estar bien. Es gratis.
+# Para lanzarlo a mano: pestaña Actions → "Robot vigilante" → Run workflow.
+name: Robot vigilante
+
+on:
+  schedule:
+    - cron: "30 22 * * *"   # 5:30 p. m. de Lima, después de los demás robots
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: robot-vigilante
+  cancel-in-progress: false
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TITULO: "Vigilante: hay datos atrasados"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - name: Revisar las fechas de los datos publicados
+        id: revisar
+        run: python3 .github/vigilante/revisar.py
+      - name: Avisar en Issues
+        if: failure() && steps.revisar.outcome == 'failure'
+        run: |
+          n=$(gh issue list --state open --search "$TITULO in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$n" ]; then gh issue edit "$n" --body-file vigilante.md
+          else gh issue create --title "$TITULO" --body-file vigilante.md; fi
+      - name: Cerrar el aviso si ya está todo bien
+        if: success()
+        run: |
+          for n in $(gh issue list --state open --search "$TITULO in:title" --json number --jq '.[].number'); do
+            gh issue close "$n" --comment "Los datos ya están al día."
+          done

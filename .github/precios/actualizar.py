@@ -14,7 +14,7 @@ Uso: python3 .github/precios/actualizar.py   (Python 3.9 o más, sin instalar na
 Si una fuente falla, se conserva el archivo anterior y las demás se actualizan igual.
 """
 import csv, io, json, os, re, sys, time, urllib.request
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(__file__))
 import xlsx  # noqa: E402
@@ -22,7 +22,7 @@ import xlsx  # noqa: E402
 RAIZ = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", ".."))
 CARPETA = os.path.join(RAIZ, "precios")
 UA = {"User-Agent": "SimplelifeBot/1.0 (+https://simplelife-web.github.io/precios/)"}
-HOY = date.today()
+HOY = datetime.now(timezone(timedelta(hours=-5))).date()  # fecha de Lima, no la del servidor
 MES = {"ene": 1, "feb": 2, "mar": 3, "abr": 4, "may": 5, "jun": 6, "jul": 7, "ago": 8,
        "sep": 9, "set": 9, "oct": 10, "nov": 11, "dic": 12}
 
@@ -387,7 +387,8 @@ def paises():
         "revisado": HOY.isoformat(),
         "anios": anios,
         # Desde este año, las cifras son estimaciones o proyecciones del FMI.
-        "proyeccion_desde": HOY.year,
+        # El dato del año pasado sigue siendo estimación hasta la edición de abril del FMI.
+        "proyeccion_desde": HOY.year if HOY.month >= 5 else HOY.year - 1,
         "paises": lista,
     }
     guardar("paises.json", datos, lambda d: len(d["paises"]) >= 150)

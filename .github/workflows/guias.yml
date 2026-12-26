@@ -11,6 +11,7 @@ on:
     - cron: "15 11 * * *"   # 6:15 a. m. de Lima, todos los días
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - .github/guias/**
       - .github/workflows/guias.yml
@@ -29,7 +30,7 @@ jobs:
     env:
       TZ: America/Lima
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Bajar datos oficiales del BCRP
         run: python3 .github/guias/datos.py
       - name: Rehacer guías y publicar las que tocan hoy
