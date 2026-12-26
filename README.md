@@ -15,7 +15,7 @@ Herramientas gratuitas para hacer la vida más simple. La página principal (`in
 
 - `ayudante.js`: el botón y la ventana; lo carga `nav.js`. Busca dentro del sitio (gratis y sin límite, no envía nada).
 - `ayuda-indice.json`: lo que sabe del sitio. Lo arma `.github/ayuda/generar.py` cada mañana (`.github/workflows/ayuda.yml`). No se edita a mano; las herramientas nuevas se agregan en la lista `HERRAMIENTAS` de ese script.
-- Modo IA (todavía apagado): falta desplegar el Worker `simplelife-ayuda` de Cloudflare (código en `.github/ayuda/worker.js`, plan gratis, sin claves en el sitio) y poner su dirección en `SERVIDOR` de `ayudante.js`. Si se acaba el cupo diario, el ayudante sigue respondiendo con la búsqueda del sitio.
+- Modo IA: el Worker `simplelife-ayuda` de Cloudflare (código en `.github/ayuda/worker.js`, plan gratis, sin claves en el sitio). Si se acaba el cupo diario, el ayudante sigue respondiendo con la búsqueda del sitio. Si cambias el código, hay que pegarlo de nuevo en Cloudflare.
 
 ## ¿Qué hago hoy? (`/quehagohoy/`)
 

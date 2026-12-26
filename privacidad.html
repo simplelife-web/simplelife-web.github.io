@@ -63,7 +63,7 @@
 <p>El video se muestra con el reproductor oficial de YouTube, que se rige por la política de privacidad de Google. Cuando eliges «Escuchar el video y escribirlo», tu navegador te pide permiso para compartir el audio de la pestaña; ese audio se convierte en texto dentro de tu equipo con el mismo modelo del transcriptor y se descarta al momento. Simplelife no graba, no recibe y no guarda el audio, el enlace ni el texto. Si pegas una transcripción copiada de YouTube, se limpia también dentro de tu navegador.</p>
 
 <h2>Ayudante («¿Te ayudo?»)</h2>
-<p>El ayudante busca las respuestas dentro de este mismo sitio, en tu navegador: tus preguntas no se envían a ningún servidor. Simplelife no guarda las conversaciones: quedan en tu navegador y se borran al cerrar la pestaña o al pulsar «Borrar». No escribas datos personales como tu DNI, contraseñas o números de cuenta. Comprueba los datos importantes en la página enlazada y en la fuente oficial.</p>
+<p>El ayudante busca las respuestas dentro de este mismo sitio. Con el <strong>Modo IA</strong> activado (viene así y puedes desmarcarlo en la misma ventana), tu pregunta y los últimos mensajes de esa conversación se envían a un servicio de Cloudflare (Workers AI) que redacta la respuesta; sin el Modo IA no se envía nada. Simplelife no guarda las conversaciones: quedan en tu navegador y se borran al cerrar la pestaña o al pulsar «Borrar». No escribas datos personales como tu DNI, contraseñas o números de cuenta. Las respuestas de la IA pueden tener errores; comprueba los datos importantes en la página enlazada y en la fuente oficial.</p>
 
 <h2>Publicidad y cookies</h2>
 <p>Este sitio muestra anuncios de Google AdSense. Google y sus socios usan cookies para mostrar anuncios según tus visitas a este y a otros sitios web. Puedes desactivar los anuncios personalizados en la <a href="https://adssettings.google.com" rel="noopener">Configuración de anuncios de Google</a> y conocer más en <a href="https://policies.google.com/technologies/ads" rel="noopener">Cómo utiliza Google las cookies en publicidad</a>. Algunos proveedores externos también pueden usar cookies; puedes desactivarlas en <a href="https://www.aboutads.info/choices/" rel="noopener">aboutads.info</a>.</p>
@@ -73,6 +73,7 @@
   <li><strong>GitHub Pages</strong>, que aloja el sitio y puede registrar datos técnicos de la visita (como la dirección IP) por seguridad.</li>
   <li><strong>Hugging Face</strong>, desde donde se descarga el modelo de voz del transcriptor.</li>
   <li><strong>OpenStreetMap</strong>, que entrega las imágenes del mapa.</li>
+  <li><strong>Cloudflare</strong>, que genera las respuestas del ayudante cuando el Modo IA está activado.</li>
   <li><strong>Google AdSense</strong>, para los anuncios.</li>
   <li><strong>YouTube</strong> (de Google), cuyo reproductor muestra el video en la sección para transcribir videos de YouTube.</li>
 </ul>
