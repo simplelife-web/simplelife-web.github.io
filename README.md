@@ -11,6 +11,12 @@ Herramientas gratuitas para hacer la vida más simple. La página principal (`in
 | `inflacion/` | Calculadora de inflación Perú (IPC de Lima del BCRP) |
 | `glosario/` | Glosario económico explicado en simple |
 
+## Ayudante «¿Te ayudo?» (todas las páginas)
+
+- `ayudante.js`: el botón y la ventana; lo carga `nav.js`. Busca dentro del sitio (gratis y sin límite, no envía nada).
+- `ayuda-indice.json`: lo que sabe del sitio. Lo arma `.github/ayuda/generar.py` cada mañana (`.github/workflows/ayuda.yml`). No se edita a mano; las herramientas nuevas se agregan en la lista `HERRAMIENTAS` de ese script.
+- Modo IA (todavía apagado): falta desplegar el Worker `simplelife-ayuda` de Cloudflare (código en `.github/ayuda/worker.js`, plan gratis, sin claves en el sitio) y poner su dirección en `SERVIDOR` de `ayudante.js`. Si se acaba el cupo diario, el ayudante sigue respondiendo con la búsqueda del sitio.
+
 ## ¿Qué hago hoy? (`/quehagohoy/`)
 
 Mapa de planes gratis o económicos en Lima (OpenStreetMap con Leaflet, copiado en `quehagohoy/lib/`, sin claves ni pagos).

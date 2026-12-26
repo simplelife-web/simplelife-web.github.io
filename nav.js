@@ -106,4 +106,9 @@
 
   nav.appendChild(dentro);
   yo.parentNode.insertBefore(nav, yo.nextSibling);
+
+  // Botón «¿Te ayudo?» en todas las páginas (ver ayudante.js)
+  var ayudante = document.createElement('script');
+  ayudante.src = new URL('ayudante.js', base).href;
+  document.head.appendChild(ayudante);
 })();

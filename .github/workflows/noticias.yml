@@ -9,6 +9,7 @@ on:
     - cron: "23 */3 * * *"   # cada 3 horas
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - .github/noticias/**
       - .github/workflows/noticias.yml
@@ -25,7 +26,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+        with:
+          ref: main
       - name: Juntar los titulares
         run: python3 .github/noticias/actualizar.py
       - name: Guardar las noticias nuevas
