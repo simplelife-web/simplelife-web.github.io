@@ -1,0 +1,39 @@
+# Robot de "Noticias del mundo": cada 3 horas lee los canales RSS de varios medios
+# (ver .github/noticias/actualizar.py) y actualiza noticias/noticias.json.
+# Es gratis y no necesitas hacer nada. Para lanzarlo a mano:
+# pestaña Actions → "Robot noticias" → Run workflow.
+name: Robot noticias
+
+on:
+  schedule:
+    - cron: "23 */3 * * *"   # cada 3 horas
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/noticias/**
+      - .github/workflows/noticias.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: robot-noticias
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Juntar los titulares
+        run: python3 .github/noticias/actualizar.py
+      - name: Guardar las noticias nuevas
+        run: |
+          git config user.name "robot-noticias"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add noticias/noticias.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Robot: actualizar noticias del mundo"
+          for i in 1 2 3 4; do git pull --rebase -q && git push && exit 0; sleep 7; done
+          exit 1
