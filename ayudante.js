@@ -14,8 +14,8 @@
   window.__slAyudante = true;
 
   var BASE = new URL('./', yo.src);
-  // Dirección del Worker del Modo IA. Vacía = el Modo IA no se muestra todavía.
-  var SERVIDOR = '';
+  // Dirección del Worker del Modo IA. Vacía = el Modo IA no se muestra.
+  var SERVIDOR = 'https://simplelife-ayuda.jhonel-salvador14.workers.dev/';
   var CLAVE = 'simplelife-ayuda';
   var ESPERA_IA = 20000;
 
