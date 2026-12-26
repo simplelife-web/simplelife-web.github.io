@@ -1,0 +1,44 @@
+# Robot del ayudante («¿Te ayudo?»): cada mañana, después de los demás robots,
+# vuelve a leer las páginas del sitio para que el ayudante conozca lo nuevo.
+# Es gratis. Para lanzarlo a mano: pestaña Actions → "Robot ayudante" → Run workflow.
+name: Robot ayudante
+
+on:
+  schedule:
+    - cron: "45 11 * * *"   # 6:45 a. m. de Lima, todos los días
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/ayuda/generar.py
+      - .github/workflows/ayuda.yml
+      - glosario/*.html
+      - tramites/*.html
+      - guias/*.html
+
+permissions:
+  contents: write
+
+concurrency:
+  group: robot-ayuda
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Rehacer el índice del ayudante
+        run: python3 .github/ayuda/generar.py
+      - name: Guardar los cambios
+        run: |
+          git config user.name "robot-ayuda"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ayuda-indice.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Robot: actualizar lo que sabe el ayudante"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
+          exit 1
