@@ -1287,5 +1287,10 @@
  "auditorio meliton carvajal": null,
  "el pasaje santa clara, c. cortez del reyno 194, lima 15487, peru": null,
  "c. cortez del reyno 194, lima 15487, peru": null,
- "el pasaje santa clara": null
+ "el pasaje santa clara": null,
+ "convexia expo center, av. javier prado este 4406, santiago de surco 15023, peru": null,
+ "av. javier prado este 4406, santiago de surco 15023, peru": [
+  -12.08394,
+  -76.9729
+ ]
 }
