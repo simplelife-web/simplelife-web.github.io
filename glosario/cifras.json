@@ -1,5 +1,5 @@
 {
- "revisado": "2026-12-29",
+ "revisado": "2026-12-30",
  "nota": "Cifras oficiales vigentes. Las diarias se publican cada día hábil; las mensuales, una vez al mes.",
  "cifras": {
   "tc": {
@@ -104,20 +104,20 @@
   },
   "cobre": {
    "nombre": "Precio del cobre (Londres)",
-   "valor": 541.861451,
+   "valor": 540.954266,
    "unidad": "dólares por libra",
    "formato": "cobre",
-   "fecha": "2026-12-25",
+   "fecha": "2026-12-29",
    "fuente": "BCRP, serie PD04701XD",
    "oficial": "Cotizaciones internacionales - Cobre (Londres, cUS$ por libras)",
    "enlace": "https://estadisticas.bcrp.gob.pe/estadisticas/series/diarias/resultados/PD04701XD/html"
   },
   "oro": {
    "nombre": "Precio del oro (Londres)",
-   "valor": 3639.41,
+   "valor": 3543.13,
    "unidad": "dólares por onza troy",
    "formato": "oro",
-   "fecha": "2026-12-25",
+   "fecha": "2026-12-29",
    "fuente": "BCRP, serie PD04704XD",
    "oficial": "Cotizaciones internacionales - Oro (LBMA, US$ por onzas troy)",
    "enlace": "https://estadisticas.bcrp.gob.pe/estadisticas/series/diarias/resultados/PD04704XD/html"
