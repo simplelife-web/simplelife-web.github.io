@@ -1311,5 +1311,22 @@
  ],
  "terapia bar, terapia bar, jiron carabaya, lima, peru": null,
  "terapia bar, jiron carabaya, lima, peru": null,
- "terapia bar": null
+ "terapia bar": null,
+ "teatro aforo xi, av. mariano h. cornejo 947, pueblo libre, lima": null,
+ "av. mariano h. cornejo 947, pueblo libre, lima": null,
+ "teatro aforo xi": null,
+ "av arequipa 340 lima, av. arequipa 340, lima 15046, peru": null,
+ "av. arequipa 340, lima 15046, peru": [
+  -12.06793,
+  -77.03725
+ ],
+ "clandestino, jr. unanue 230, carabayllo, lima": null,
+ "jr. unanue 230, carabayllo, lima": null,
+ "clandestino": null,
+ "centro espanol del peru, av. gral. salaverry 1910, jesus maria, peru": null,
+ "av. gral. salaverry 1910, jesus maria, peru": null,
+ "centro espanol del peru": [
+  -12.08318,
+  -77.04752
+ ]
 }
