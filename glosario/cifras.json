@@ -1,5 +1,5 @@
 {
- "revisado": "2027-01-01",
+ "revisado": "2027-01-02",
  "nota": "Cifras oficiales vigentes. Las diarias se publican cada día hábil; las mensuales, una vez al mes.",
  "cifras": {
   "tc": {
@@ -143,12 +143,12 @@
    "enlace": "https://estadisticas.bcrp.gob.pe/estadisticas/series/mensuales/resultados/PN38707PM/html"
   },
   "uit": {
-   "nombre": "UIT 2026",
-   "valor": 5500,
+   "nombre": "UIT 2027",
+   "valor": 5700,
    "unidad": "",
    "formato": "soles",
-   "fecha": "2026",
-   "fuente": "SUNAT, Decreto Supremo N.° 301-2025-EF",
+   "fecha": "2027",
+   "fuente": "SUNAT, Decreto Supremo N.° 325-2026-EF",
    "enlace": "https://www.sunat.gob.pe/indicestasas/uit.html"
   },
   "rmv": {
